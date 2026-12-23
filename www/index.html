@@ -264,8 +264,10 @@
         <div id="login-pin-card" class="rounded-2xl p-3.5 text-white transition-all pt-pin-panel-owner">
           <div class="text-center mb-2.5">
             <h2 id="login-role-title" class="text-[15px] font-bold">Owner Portal PIN</h2>
-            <p id="login-role-hint" class="text-[10.5px] opacity-90">Enter 4-digit PIN (Default: 1234)</p>
-            <div id="login-pin-dots" class="flex justify-center gap-3.5 mt-2.5">
+            <p id="login-role-hint" class="text-[10.5px] opacity-90">Enter 4–6 digit PIN</p>
+            <div id="login-pin-dots" class="flex justify-center gap-3 mt-2.5">
+              <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-white/70 bg-transparent"></span>
+              <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-white/70 bg-transparent"></span>
               <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-white/70 bg-transparent"></span>
               <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-white/70 bg-transparent"></span>
               <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-white/70 bg-transparent"></span>
@@ -293,7 +295,10 @@
               </svg>
             </button>
           </div>
-          <p class="text-[10px] text-center opacity-80 mt-2.5">Login stays saved on this phone until Logout.</p>
+          <button id="login-unlock-btn" onclick="submitPin()" class="keypad-btn w-full mt-2.5 py-2 rounded-xl bg-white/20 text-white text-xs font-bold tracking-wide uppercase opacity-60 transition">
+            Unlock
+          </button>
+          <p class="text-[10px] text-center opacity-80 mt-2">Login stays saved on this phone until Logout.</p>
         </div>
 
         <!-- Footer Sync Status (matches ProLaundrywala live sync footer) -->
@@ -601,12 +606,12 @@
       <div class="space-y-2">
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Owner PIN (4 digits)</label>
-            <input id="set-owner-pin" type="tel" maxlength="4" class="w-full px-3 py-1.5 rounded-lg border border-brand-border text-xs font-mono tracking-widest" />
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Owner PIN (4–6 digits)</label>
+            <input id="set-owner-pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="w-full px-3 py-1.5 rounded-lg border border-brand-border text-xs font-mono tracking-widest" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Rider PIN (4 digits)</label>
-            <input id="set-rider-pin" type="tel" maxlength="4" class="w-full px-3 py-1.5 rounded-lg border border-brand-border text-xs font-mono tracking-widest" />
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Rider PIN (4–6 digits)</label>
+            <input id="set-rider-pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="w-full px-3 py-1.5 rounded-lg border border-brand-border text-xs font-mono tracking-widest" />
           </div>
         </div>
         <div>
@@ -909,6 +914,16 @@
       measurementId: "G-901W1TD1RR"
     };
 
+    const MIN_PIN_LEN = 4;
+    const MAX_PIN_LEN = 6;
+    const DEFAULT_OWNER_PIN = '311085';
+    const DEFAULT_RIDER_PIN = '0000';
+    const normalizePin = (val, fallback) => {
+      if (val === undefined || val === null) return fallback;
+      const s = String(val).trim();
+      return /^\d{4,6}$/.test(s) ? s : fallback;
+    };
+
     // Global State
     const state = {
       useFirebase: false,
@@ -922,7 +937,7 @@
       filter: 'ALL', // ALL | PICK | DROP
       customers: [],
       tasks: [],
-      settings: { ownerPin: '1234', riderPin: '0000', shopAddress: 'Charholi Budruk, Pimpri-Chinchwad' },
+      settings: { ownerPin: DEFAULT_OWNER_PIN, riderPin: DEFAULT_RIDER_PIN, shopAddress: 'Charholi Budruk, Pimpri-Chinchwad' },
       branding: { paymentQr: '', ratingQr: '', logoImg: '' },
       activeQrType: 'payment',
       pendingImportRows: [],
@@ -1022,7 +1037,14 @@
     function loadLocalState() {
       try {
         const s = JSON.parse(localStorage.getItem(LS_SETTINGS) || 'null');
-        if (s) state.settings = { ...state.settings, ...s };
+        if (s) {
+          state.settings = {
+            ...state.settings,
+            ...s,
+            ownerPin: normalizePin(s.ownerPin, DEFAULT_OWNER_PIN),
+            riderPin: normalizePin(s.riderPin, DEFAULT_RIDER_PIN)
+          };
+        }
         const b = JSON.parse(localStorage.getItem(LS_BRANDING) || 'null');
         if (b) state.branding = { ...state.branding, ...b };
         const c = JSON.parse(localStorage.getItem(LS_CUSTOMERS) || 'null');
@@ -1112,7 +1134,13 @@
 
       onSnapshot(docSettings(), (snap) => {
         if (snap.exists()) {
-          state.settings = { ...state.settings, ...snap.data() };
+          const data = snap.data() || {};
+          state.settings = {
+            ...state.settings,
+            ...data,
+            ownerPin: normalizePin(data.ownerPin, state.settings.ownerPin || DEFAULT_OWNER_PIN),
+            riderPin: normalizePin(data.riderPin, state.settings.riderPin || DEFAULT_RIDER_PIN)
+          };
           saveLocalState();
           renderAll();
         }
@@ -1214,26 +1242,45 @@
         : 'rounded-2xl p-3.5 text-white transition-all pt-pin-panel-rider';
 
       document.getElementById('login-role-title').textContent = isOwner ? 'Owner Portal PIN' : 'Rider App PIN';
-      document.getElementById('login-role-hint').textContent = isOwner ? 'Enter 4-digit PIN (Default: 1234)' : 'Enter 4-digit PIN (Default: 0000)';
+      document.getElementById('login-role-hint').textContent = 'Enter 4–6 digit PIN';
     };
 
+    function getExpectedPin(role) {
+      return role === 'owner'
+        ? normalizePin(state.settings.ownerPin, DEFAULT_OWNER_PIN)
+        : normalizePin(state.settings.riderPin, DEFAULT_RIDER_PIN);
+    }
+
     window.pressPinDigit = function (d) {
-      if (state.pinBuffer.length >= 4) return;
+      if (state.pinBuffer.length >= MAX_PIN_LEN) return;
       state.pinBuffer += d;
       document.getElementById('login-pin-error').textContent = '';
       updatePinDots();
-      if (state.pinBuffer.length === 4) {
+      const expected = getExpectedPin(state.loginSelectedRole);
+      if (state.pinBuffer.length >= MIN_PIN_LEN && state.pinBuffer === expected) {
+        setTimeout(verifyPin, 100);
+      } else if (state.pinBuffer.length === MAX_PIN_LEN) {
         setTimeout(verifyPin, 100);
       }
     };
 
+    window.submitPin = function () {
+      if (state.pinBuffer.length < MIN_PIN_LEN) {
+        document.getElementById('login-pin-error').textContent = 'Enter 4–6 digit PIN';
+        return;
+      }
+      verifyPin();
+    };
+
     window.backspacePin = function () {
       state.pinBuffer = state.pinBuffer.slice(0, -1);
+      document.getElementById('login-pin-error').textContent = '';
       updatePinDots();
     };
 
     window.clearPin = function () {
       state.pinBuffer = '';
+      document.getElementById('login-pin-error').textContent = '';
       updatePinDots();
     };
 
@@ -1243,10 +1290,19 @@
       dots.forEach((dot, i) => {
         dot.className = `pin-dot w-3.5 h-3.5 rounded-full border-2 ${i < state.pinBuffer.length ? fill : 'border-white/70 bg-transparent'}`;
       });
+      const btn = document.getElementById('login-unlock-btn');
+      if (btn) {
+        const ready = state.pinBuffer.length >= MIN_PIN_LEN;
+        btn.className = `keypad-btn w-full mt-2.5 py-2 rounded-xl text-xs font-bold tracking-wide uppercase transition ${
+          ready
+            ? 'bg-white text-brand-navy shadow-sm opacity-100'
+            : 'bg-white/20 text-white opacity-60'
+        }`;
+      }
     }
 
     function verifyPin() {
-      const expected = state.loginSelectedRole === 'owner' ? (state.settings.ownerPin || '1234') : (state.settings.riderPin || '0000');
+      const expected = getExpectedPin(state.loginSelectedRole);
       if (state.pinBuffer === expected) {
         enterWorkspace(state.loginSelectedRole, true);
       } else {
@@ -2249,8 +2305,8 @@
     // SETTINGS, NOTE MODAL, CONFIRM MODAL & TOAST
     // =====================================================================
     window.openSettingsModal = function () {
-      document.getElementById('set-owner-pin').value = state.settings.ownerPin || '1234';
-      document.getElementById('set-rider-pin').value = state.settings.riderPin || '0000';
+      document.getElementById('set-owner-pin').value = normalizePin(state.settings.ownerPin, DEFAULT_OWNER_PIN);
+      document.getElementById('set-rider-pin').value = normalizePin(state.settings.riderPin, DEFAULT_RIDER_PIN);
       document.getElementById('set-shop-address').value = state.settings.shopAddress || '';
       document.getElementById('set-firebase-json').value = localStorage.getItem(LS_FB_CONFIG) || '';
       updateBrandingStatusLabels();
@@ -2263,8 +2319,8 @@
       const ownerPin = document.getElementById('set-owner-pin').value.trim();
       const riderPin = document.getElementById('set-rider-pin').value.trim();
       const shopAddress = document.getElementById('set-shop-address').value.trim();
-      if (!/^\d{4}$/.test(ownerPin) || !/^\d{4}$/.test(riderPin)) {
-        showToast('PINs must be 4 digits');
+      if (!/^\d{4,6}$/.test(ownerPin) || !/^\d{4,6}$/.test(riderPin)) {
+        showToast('PINs must be 4 to 6 digits');
         return;
       }
       state.settings = { ownerPin, riderPin, shopAddress };
