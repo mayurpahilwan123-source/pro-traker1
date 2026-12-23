@@ -1,0 +1,11 @@
+{
+  "appId": "com.avm.protracker",
+  "appName": "Pro Tracker",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
