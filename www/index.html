@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Pro Tracker" />
+  <meta name="theme-color" content="#062C54" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <title>Pro Tracker — Professional Laundrywala</title>
+
+  <!-- Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins', 'sans-serif'] },
+          colors: {
+            brand: {
+              navy: '#062C54',
+              navyLight: '#0B3E73',
+              teal: '#0097A7',
+              tealDark: '#007E8C',
+              tealLight: '#E0F7FA',
+              orange: '#FF5714',
+              orangeDark: '#E04306',
+              cyan: '#16B5D8',
+              gold: '#F5B731',
+              bg: '#F3F9FA',
+              border: '#DCECEF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --brand-navy: #062C54;
+      --brand-navy-light: #0B3E73;
+      --brand-teal: #0097A7;
+      --brand-teal-light: #E0F7FA;
+      --brand-orange: #FF5714;
+      --brand-orange-dark: #E04306;
+      --brand-bg: #F3F9FA;
+      --brand-border: #DCECEF;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--brand-bg);
+      color: var(--brand-navy);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* ProLaundrywala Signature Login Background & Elevated Card */
+    .pt-login-bg {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(0, 151, 167, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(255, 87, 20, 0.14) 0%, transparent 46%),
+        linear-gradient(160deg, #F3F9FA 0%, #E1F4F7 55%, #EFF8FA 100%);
+    }
+    .pt-login-card {
+      position: relative;
+      width: 100%;
+      max-width: 372px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(220, 236, 239, 0.95);
+      border-radius: 24px;
+      padding: 26px 20px 22px;
+      box-shadow: 0 22px 48px rgba(6, 44, 84, 0.12), 0 4px 12px rgba(6, 44, 84, 0.05);
+      overflow: hidden;
+    }
+    .pt-login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--brand-navy) 0%, var(--brand-teal) 55%, var(--brand-orange) 100%);
+    }
+    .pt-logo-frame {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      background: #000000;
+      border: 2px solid var(--brand-border);
+      box-shadow: 0 10px 24px rgba(6, 44, 84, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      overflow: hidden;
+      margin: 0 auto 12px;
+    }
+    .pt-header-logo {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 11px;
+      background: #000000;
+      border: 1px solid var(--brand-border);
+      box-shadow: 0 2px 8px rgba(6, 44, 84, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      overflow: hidden;
+    }
+    .pt-portal-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--brand-teal-light);
+      color: #006978;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ProLaundrywala Signature Header & Pill Buttons */
+    .pt-header {
+      background: rgba(255, 255, 255, 0.97);
+      border-bottom: 1px solid var(--brand-border);
+      box-shadow: 0 2px 10px rgba(6, 44, 84, 0.04);
+    }
+    .pt-icon-btn {
+      background: #F3F9FA;
+      border: 1px solid var(--brand-border);
+      color: var(--brand-navy);
+      transition: all 0.14s ease;
+    }
+    .pt-icon-btn:active { transform: scale(0.93); background: #E0F7FA; }
+    .pt-pill-btn {
+      background: #ffffff;
+      color: var(--brand-navy);
+      border: 1px solid var(--brand-border);
+      box-shadow: 0 2px 6px rgba(6, 44, 84, 0.04);
+      transition: all 0.16s ease;
+    }
+    .pt-pill-btn.is-active {
+      background: var(--brand-navy);
+      color: #ffffff;
+      border-color: var(--brand-navy);
+      box-shadow: 0 4px 12px rgba(6, 44, 84, 0.22), inset 0 -2.5px 0 var(--brand-orange);
+    }
+    .pt-orange-btn {
+      background: linear-gradient(135deg, var(--brand-orange) 0%, var(--brand-orange-dark) 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 5px 14px rgba(255, 87, 20, 0.28);
+    }
+    .pt-teal-btn {
+      background: linear-gradient(145deg, #00ACC1 0%, #007E8C 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 5px 14px rgba(0, 151, 167, 0.24);
+    }
+    .pt-navy-btn {
+      background: linear-gradient(135deg, var(--brand-navy-light) 0%, var(--brand-navy) 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 16px rgba(6, 44, 84, 0.22), inset 0 -2.5px 0 var(--brand-orange);
+    }
+    .pt-card {
+      background: #ffffff;
+      border: 1px solid var(--brand-border);
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(6, 44, 84, 0.05);
+    }
+    .pt-card.accent-pick { border-left: 4px solid var(--brand-teal); }
+    .pt-card.accent-drop { border-left: 4px solid var(--brand-orange); }
+    .pt-card.accent-both { border-left: 4px solid var(--brand-navy); }
+
+    .pt-pin-panel-owner {
+      background: linear-gradient(155deg, #00ACC1 0%, #007E8C 100%);
+      border: 1px solid #007380;
+      box-shadow: 0 12px 26px rgba(0, 151, 167, 0.26);
+    }
+    .pt-pin-panel-rider {
+      background: linear-gradient(155deg, var(--brand-navy-light) 0%, var(--brand-navy) 100%);
+      border: 1px solid #041E3B;
+      box-shadow: 0 12px 26px rgba(6, 44, 84, 0.28), inset 0 -3px 0 var(--brand-orange);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none !important;
+      border-color: var(--brand-teal) !important;
+      box-shadow: 0 0 0 3px rgba(0, 151, 167, 0.14) !important;
+    }
+
+    .line-clamp-2-tight {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.25;
+    }
+    .keypad-btn:active { transform: scale(0.94); }
+    .task-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .task-card.drag-source { opacity: 0.3; }
+    .drag-ghost { position: fixed; z-index: 70; pointer-events: none; margin: 0; opacity: 0.92; transform: scale(1.02);
+      box-shadow: 0 14px 30px rgba(6, 44, 84, 0.26); border-color: #0097A7 !important; }
+    .drop-line { position: absolute; left: 0; right: 0; height: 4px; border-radius: 4px; background: #0097A7; z-index: 80; pointer-events: none; }
+    .drop-line::before, .drop-line::after { content: ''; position: absolute; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: #FF5714; }
+    .drop-line::before { left: -3px; } .drop-line::after { right: -3px; }
+    body.dragging { overscroll-behavior: none; }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.18s ease-out forwards; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%, 75% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.28s ease-in-out; }
+  </style>
+</head>
+<body class="bg-brand-bg text-brand-navy min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       APP SHELL CONTAINER
+       ===================================================================== -->
+  <div id="app" class="flex-1 flex flex-col w-full max-w-lg mx-auto bg-brand-bg min-h-screen shadow-sm relative">
+
+    <!-- ===================================================================
+         1. LOGIN VIEW (PERSISTENT SESSION — ONLY SHOWN UNTIL LOGGED IN)
+         =================================================================== -->
+    <section id="view-login" class="hidden flex-1 flex flex-col items-center justify-center p-4 pt-login-bg min-h-screen">
+      <div class="pt-login-card">
+        <!-- Brand Hero (matches ProLaundrywala login card) -->
+        <div class="text-center mb-4">
+          <div id="login-logo-wrap" class="pt-logo-frame"></div>
+          <h1 class="text-[21px] font-bold text-brand-navy leading-tight tracking-tight">Pro Tracker</h1>
+          <span class="pt-portal-pill">Pickup &amp; Drop Portal</span>
+          <p class="text-[11px] font-medium text-slate-500 mt-1.5">Professional Laundrywala • Charholi | Chovisawadi</p>
+        </div>
+
+        <!-- Role Toggle Pills -->
+        <div class="grid grid-cols-2 gap-2 mb-3.5">
+          <button id="login-tab-owner" onclick="selectLoginRole('owner')" class="py-2 rounded-xl text-xs font-bold pt-pill-btn is-active">
+            Owner Login
+          </button>
+          <button id="login-tab-rider" onclick="selectLoginRole('rider')" class="py-2 rounded-xl text-xs font-bold pt-pill-btn">
+            Rider Login
+          </button>
+        </div>
+
+        <!-- PIN Card -->
+        <div id="login-pin-card" class="rounded-2xl p-3.5 text-white transition-all pt-pin-panel-owner">
+          <div class="text-center mb-2.5">
+            <h2 id="login-role-title" class="text-[15px] font-bold">Owner Portal PIN</h2>
+            <p id="login-role-hint" class="text-[10.5px] opacity-90">Enter 4-digit PIN (Default: 1234)</p>
+            <div id="login-pin-dots" class="flex justify-center gap-3.5 mt-2.5">
+              <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-white/70 bg-transparent"></span>
+              <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-white/70 bg-transparent"></span>
+              <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-white/70 bg-transparent"></span>
+              <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-white/70 bg-transparent"></span>
+            </div>
+            <p id="login-pin-error" class="text-[11px] font-semibold text-amber-200 h-4 mt-1"></p>
+          </div>
+
+          <!-- Compact Keypad -->
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="pressPinDigit('1')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">1</button>
+            <button onclick="pressPinDigit('2')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">2</button>
+            <button onclick="pressPinDigit('3')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">3</button>
+            <button onclick="pressPinDigit('4')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">4</button>
+            <button onclick="pressPinDigit('5')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">5</button>
+            <button onclick="pressPinDigit('6')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">6</button>
+            <button onclick="pressPinDigit('7')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">7</button>
+            <button onclick="pressPinDigit('8')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">8</button>
+            <button onclick="pressPinDigit('9')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">9</button>
+            <button onclick="clearPin()" class="keypad-btn h-11 rounded-xl bg-white/10 hover:bg-white/20 text-[10.5px] font-bold uppercase tracking-wide">Clear</button>
+            <button onclick="pressPinDigit('0')" class="keypad-btn h-11 rounded-xl bg-white/15 hover:bg-white/25 text-lg font-bold">0</button>
+            <button onclick="backspacePin()" class="keypad-btn h-11 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-[10px] text-center opacity-80 mt-2.5">Login stays saved on this phone until Logout.</p>
+        </div>
+
+        <!-- Footer Sync Status (matches ProLaundrywala live sync footer) -->
+        <div class="mt-3.5 text-center">
+          <div id="login-sync-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-brand-bg border border-brand-border px-3 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Connecting...</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1.5">Offline Cache Active • AVM Venture's</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. MAIN WORKSPACE (SHARED SLIM HEADER + OWNER / RIDER CONTENT)
+         =================================================================== -->
+    <section id="view-main" class="hidden flex-1 flex flex-col">
+
+      <!-- CLEAN WHITE PROLAUNDRYWALA-STYLE HEADER -->
+      <header id="main-header" class="pt-header h-[56px] px-2.5 text-brand-navy sticky top-0 z-30 flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="header-logo-wrap" class="pt-header-logo shrink-0"></div>
+          <div class="min-w-0 leading-tight">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-[14.5px] font-bold text-brand-navy truncate">Pro Tracker</h1>
+              <span id="header-role-badge" class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-brand-tealLight text-[#006978] shrink-0">OWNER</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] text-slate-500 font-medium">
+              <span id="header-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="header-sync-text">Connecting...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Quick Buttons -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="hdr-btn-payqr" onclick="openQrModal('payment')" title="Pay QR" class="hidden px-2 py-1.5 rounded-lg pt-icon-btn text-[10px] font-bold flex items-center gap-1">
+            <span>Pay QR</span>
+          </button>
+          <button id="hdr-btn-rateqr" onclick="openQrModal('rating')" title="Rate 5★ QR" class="hidden px-2 py-1.5 rounded-lg bg-amber-100 border border-amber-200 text-amber-800 hover:opacity-90 text-[10px] font-bold flex items-center gap-0.5">
+            <span>5★</span>
+          </button>
+          <button id="hdr-btn-customers" onclick="openCustomersModal('list')" title="Customers & Import" class="hidden p-1.5 rounded-lg pt-icon-btn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+          <button id="hdr-btn-settings" onclick="openSettingsModal()" title="Settings" class="hidden p-1.5 rounded-lg pt-icon-btn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+          <button onclick="confirmLogout()" title="Logout / Switch Role" class="p-1.5 rounded-lg pt-icon-btn hover:text-brand-orange">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- =================================================================
+           OWNER QUICK DISPATCH BAR (ALWAYS VISIBLE FOR OWNER)
+           ================================================================= -->
+      <div id="owner-dispatch-bar" class="hidden bg-white border-b border-brand-border px-2.5 py-2.5 sticky top-[56px] z-20 space-y-1.5">
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex-1">
+            <svg class="w-3.5 h-3.5 text-brand-teal absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="quick-search-input" type="text" placeholder="Search customer (name, phone, society)..." oninput="renderQuickSearch()" onfocus="renderQuickSearch()" class="w-full pl-8 pr-7 py-1.5 rounded-xl border border-brand-border bg-brand-bg/70 text-xs text-brand-navy focus:bg-white" />
+            <button id="quick-search-clear" onclick="clearQuickSearch()" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-600">✕</button>
+          </div>
+          <button onclick="openCustomersModal('list')" title="Customer list (edit / delete)" class="px-2.5 py-1.5 rounded-xl bg-white border border-brand-border text-brand-navy text-xs font-bold shrink-0">👥 List</button>
+          <button onclick="openCustomerModal()" class="px-3 py-1.5 rounded-xl pt-orange-btn text-xs font-bold shrink-0 active:scale-95">
+            + New
+          </button>
+        </div>
+
+        <!-- Optional 1-line quick note -->
+        <input id="quick-note-input" type="text" placeholder="Optional note for next tap (e.g. 2 blankets / ₹350)" class="w-full px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] focus:outline-none focus:ring-1 focus:ring-brand-teal focus:bg-white" />
+
+        <!-- Live Search Dropdown Results with 1-Tap Pick / Drop / Both -->
+        <div id="quick-search-results" class="hidden max-h-56 overflow-y-auto divide-y divide-slate-100 border border-brand-border rounded-xl bg-white shadow-lg"></div>
+      </div>
+
+      <!-- =================================================================
+           COMPACT TOOLBAR (FILTER PILLS + GROUP AREA + FULL ROUTE)
+           ================================================================= -->
+      <div class="px-2.5 py-1.5 bg-brand-bg border-b border-brand-border flex items-center justify-between gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <button id="filter-all" onclick="setFilter('ALL')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold pt-pill-btn is-active">All (0)</button>
+          <button id="filter-pick" onclick="setFilter('PICK')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold pt-pill-btn">Pick (0)</button>
+          <button id="filter-drop" onclick="setFilter('DROP')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold pt-pill-btn">Drop (0)</button>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button onclick="groupTasksByArea()" class="px-2 py-1 rounded-md text-[11px] font-bold bg-white text-brand-navy border border-brand-border hover:border-brand-teal active:scale-95">
+            Group Area
+          </button>
+          <div id="route-links" class="flex items-center gap-1 flex-wrap justify-end"></div>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           ULTRA-COMPACT LIVE QUEUE LIST (5-6 STOPS VISIBLE AT ONCE)
+           ================================================================= -->
+      <main id="queue-container" class="flex-1 px-2.5 py-2 space-y-1.5 pb-20">
+        <p id="drag-hint" class="hidden text-[10px] text-slate-400 text-center">☰ Hold a stop and drag it up / down to change order</p>
+        <div id="tasks-list" class="space-y-1.5 relative"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden pt-card p-6 text-center border-dashed mt-4">
+          <p class="text-sm font-bold text-brand-navy">All Stops Cleared!</p>
+          <p class="text-xs text-slate-500 mt-0.5">No pending pickups or drops in this view.</p>
+        </div>
+      </main>
+
+      <!-- =================================================================
+           RIDER STICKY BOTTOM BAR (PAY QR & RATE 5★ QR)
+           ================================================================= -->
+      <div id="rider-bottom-bar" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white border-t border-brand-border px-2.5 py-2.5 z-30 shadow-lg grid grid-cols-2 gap-2.5">
+        <button onclick="openQrModal('payment')" class="py-2.5 px-3 rounded-xl pt-teal-btn text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <span>Pay QR</span>
+        </button>
+        <button onclick="openQrModal('rating')" class="py-2.5 px-3 rounded-xl pt-navy-btn text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95">
+          <span class="text-brand-gold text-sm leading-none">★</span>
+          <span>Rate 5★ QR</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: ADD / EDIT CUSTOMER
+       ===================================================================== -->
+  <div id="modal-customer" onpointerdown="if(event.target===this)closeCustomerModal()" class="hidden fixed inset-0 z-50 bg-brand-navy/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-3 sticky top-0 bg-white z-10 pb-2 -mt-1">
+        <button onclick="closeCustomerModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-brand-navy text-xs font-bold shrink-0">← Back</button>
+        <h3 id="modal-customer-title" class="text-sm font-bold text-brand-navy flex-1 text-center">New Customer</h3>
+        <button onclick="closeCustomerModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold shrink-0">✕</button>
+      </div>
+      <input type="hidden" id="cust-id" />
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Customer Name *</label>
+          <input id="cust-name" type="text" placeholder="e.g. Ramesh Patil" class="w-full px-3 py-2 rounded-lg border border-brand-border text-xs focus:outline-none focus:ring-2 focus:ring-brand-teal" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Flat No. + Wing</label>
+            <input id="cust-address" type="text" placeholder="B-402" class="w-full px-3 py-2 rounded-lg border border-brand-border text-xs focus:outline-none focus:ring-2 focus:ring-brand-teal" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Phone</label>
+            <input id="cust-phone" type="tel" placeholder="9876543210" class="w-full px-3 py-2 rounded-lg border border-brand-border text-xs focus:outline-none focus:ring-2 focus:ring-brand-teal" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Society Address <span class="font-normal text-slate-400">(only this is used for Maps)</span></label>
+          <textarea id="cust-area" rows="2" placeholder="Pride World City, Charholi Budruk" class="w-full px-3 py-2 rounded-lg border border-brand-border text-xs focus:outline-none focus:ring-2 focus:ring-brand-teal"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Google Maps Link (Optional)</label>
+          <input id="cust-maps" type="url" placeholder="https://maps.app.goo.gl/..." class="w-full px-3 py-2 rounded-lg border border-brand-border text-xs focus:outline-none focus:ring-2 focus:ring-brand-teal" />
+        </div>
+      </div>
+
+      <!-- New Customer Save + Dispatch Buttons -->
+      <div id="cust-new-actions" class="mt-4 space-y-2">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="saveCustomer('PICK')" class="py-2 rounded-lg bg-brand-teal text-white text-[11px] font-bold">Save + Pick</button>
+          <button onclick="saveCustomer('DROP')" class="py-2 rounded-lg bg-brand-orange text-white text-[11px] font-bold">Save + Drop</button>
+          <button onclick="saveCustomer('BOTH')" class="py-2 rounded-lg bg-brand-navy text-white text-[11px] font-bold">Save + Both</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="saveCustomer(null)" class="py-2 rounded-lg bg-slate-100 text-brand-navy text-xs font-bold">Save Only</button>
+          <button onclick="closeCustomerModal()" class="py-2 rounded-lg bg-white border border-brand-border text-slate-600 text-xs font-bold">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Edit Customer Save Button -->
+      <div id="cust-edit-actions" class="hidden mt-4 grid grid-cols-3 gap-2">
+        <button onclick="deleteCustomerFromEdit()" class="py-2.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Delete</button>
+        <button onclick="saveCustomer(null)" class="col-span-2 py-2.5 rounded-lg bg-brand-teal text-white text-xs font-bold">Update Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: CUSTOMERS DIRECTORY & BULK CSV / PASTE IMPORT
+       ===================================================================== -->
+  <div id="modal-customers" onpointerdown="if(event.target===this)closeCustomersModal()" class="hidden fixed inset-0 z-50 bg-brand-navy/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl animate-slide-up max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between mb-2.5 shrink-0">
+        <h3 class="text-sm font-bold text-brand-navy">Customers &amp; Bulk Import</h3>
+        <button onclick="closeCustomersModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl mb-3 shrink-0">
+        <button id="cm-tab-list" onclick="switchCustomersModalTab('list')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-brand-navy shadow-xs">Saved (<span id="cm-count">0</span>)</button>
+        <button id="cm-tab-import" onclick="switchCustomersModalTab('import')" class="py-1.5 rounded-lg text-xs font-bold text-slate-500">Bulk Import / Export</button>
+      </div>
+
+      <!-- Tab 1: Saved Directory -->
+      <div id="cm-pane-list" class="flex-1 overflow-y-auto space-y-2">
+        <div class="flex gap-1.5 sticky top-0 bg-white pb-1.5">
+          <input id="cm-search" type="text" placeholder="Filter saved customers..." oninput="renderCustomersDirectory()" class="flex-1 px-2.5 py-1.5 rounded-lg border border-brand-border text-xs focus:outline-none focus:ring-1 focus:ring-brand-teal" />
+          <button onclick="closeCustomersModal(); openCustomerModal();" class="px-2.5 py-1.5 rounded-lg bg-brand-teal text-white text-xs font-bold">+ Add</button>
+        </div>
+        <div id="cm-list-items" class="space-y-1.5"></div>
+        <button id="btn-clear-sample" onclick="clearSampleCustomers()" class="hidden w-full py-2 mt-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Clear Sample Customers</button>
+      </div>
+
+      <!-- Tab 2: Bulk Import / Export -->
+      <div id="cm-pane-import" class="hidden flex-1 overflow-y-auto space-y-3">
+        <div class="bg-brand-bg border border-brand-border rounded-xl p-3 space-y-2">
+          <p class="text-xs font-bold text-brand-navy">1. Upload CSV File (Vyapar Parties / Excel CSV)</p>
+          <p class="text-[11px] text-slate-600">Columns: Customer Name, Flat No. + Wing, Society Address, Phone. Exact duplicates are skipped.</p>
+          <input id="csv-file-input" type="file" accept=".csv,.txt" onchange="handleCsvFileUpload(event)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-teal file:text-white" />
+        </div>
+
+        <div class="bg-white border border-brand-border rounded-xl p-3 space-y-2">
+          <p class="text-xs font-bold text-brand-navy">2. Or Paste Rows (Comma or Tab Separated)</p>
+          <p class="text-[10px] text-slate-500">Format: Name, Phone, Society, Flat (1 customer per line)</p>
+          <textarea id="paste-import-text" rows="4" placeholder="Ramesh Patil, 9822011223, Pride World City, B-402 Kingsbury" oninput="previewPasteImport()" class="w-full p-2 rounded-lg border border-brand-border text-[11px] font-mono focus:outline-none focus:ring-1 focus:ring-brand-teal"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="import-preview-count" class="text-[11px] font-semibold text-brand-teal">0 ready to import</span>
+            <button onclick="executeBulkImport()" class="px-3.5 py-1.5 rounded-lg bg-brand-teal text-white text-xs font-bold">Import Now</button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-brand-border rounded-xl p-3 flex items-center justify-between gap-2">
+          <p class="text-[11px] text-slate-600">Add my built-in customer list again (skips duplicates)</p>
+          <button onclick="reimportBuiltInList()" class="px-3 py-1.5 rounded-lg bg-brand-bg border border-brand-border text-brand-navy text-xs font-bold shrink-0">Re-add</button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-600">Backup Directory:</span>
+          <div class="flex gap-1.5">
+            <button onclick="exportCustomers('csv')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-brand-navy text-xs font-bold">Export CSV</button>
+            <button onclick="exportCustomers('json')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-brand-navy text-xs font-bold">Export JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: FULL-SCREEN BRIGHT QR VIEWER (PAY QR / RATE 5★ QR)
+       ===================================================================== -->
+  <div id="modal-qr" class="hidden fixed inset-0 z-50 bg-white flex flex-col">
+    <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between bg-brand-bg">
+      <div>
+        <h3 id="qr-modal-title" class="text-sm font-bold text-brand-navy">Scan to Pay</h3>
+        <p class="text-[11px] text-slate-500">AVM Venture's Professional Laundrywala • 85-300-16-003</p>
+      </div>
+      <button onclick="closeQrModal()" class="px-3 py-1.5 rounded-lg bg-brand-navy text-white text-xs font-bold">Close ✕</button>
+    </div>
+
+    <div class="flex-1 flex flex-col items-center justify-center p-5 bg-white overflow-y-auto">
+      <img id="qr-modal-img" alt="QR Code" class="hidden max-w-full max-h-[68vh] object-contain rounded-xl shadow-md border border-brand-border" />
+
+      <!-- Empty State if QR not uploaded/found yet -->
+      <div id="qr-modal-empty" class="hidden text-center max-w-xs space-y-3">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-bg text-brand-teal flex items-center justify-center">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <h4 id="qr-empty-heading" class="text-sm font-bold text-brand-navy">No QR Photo Uploaded Yet</h4>
+        <p class="text-xs text-slate-500">Upload your QR photo once — it saves automatically and syncs to all Rider phones.</p>
+        <label class="inline-block px-4 py-2.5 rounded-xl bg-brand-teal text-white text-xs font-bold cursor-pointer shadow-sm">
+          <span id="qr-upload-btn-label">Upload QR Photo</span>
+          <input id="qr-quick-upload" type="file" accept="image/*" onchange="handleQrQuickUpload(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <div class="px-4 py-2.5 border-t border-brand-border bg-brand-bg flex items-center justify-between text-[11px] text-slate-600">
+      <span>Charholi | Chovisawadi</span>
+      <label class="font-bold text-brand-teal cursor-pointer underline">
+        Replace Photo
+        <input type="file" accept="image/*" onchange="handleQrQuickUpload(event)" class="hidden" />
+      </label>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: OWNER SETTINGS & FIREBASE SYNC SETUP
+       ===================================================================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-brand-navy/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-brand-navy">Settings &amp; Branding</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <!-- PINs & Shop Address -->
+      <div class="space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Owner PIN (4 digits)</label>
+            <input id="set-owner-pin" type="tel" maxlength="4" class="w-full px-3 py-1.5 rounded-lg border border-brand-border text-xs font-mono tracking-widest" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Rider PIN (4 digits)</label>
+            <input id="set-rider-pin" type="tel" maxlength="4" class="w-full px-3 py-1.5 rounded-lg border border-brand-border text-xs font-mono tracking-widest" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Shop Address (Optional return stop)</label>
+          <input id="set-shop-address" type="text" placeholder="Charholi Budruk, Pimpri-Chinchwad" class="w-full px-3 py-1.5 rounded-lg border border-brand-border text-xs" />
+        </div>
+        <button onclick="saveSettings()" class="w-full py-2 rounded-lg bg-brand-teal text-white text-xs font-bold">Save PINs &amp; Address</button>
+      </div>
+
+      <!-- Brand Photos (Synced to Rider Phones) -->
+      <div class="pt-2.5 border-t border-slate-100 space-y-2">
+        <p class="text-xs font-bold text-brand-navy">Brand Photos (Syncs to Rider App)</p>
+        <div class="grid grid-cols-3 gap-1.5">
+          <label class="p-2 rounded-lg border border-brand-border bg-brand-bg text-center cursor-pointer hover:border-brand-teal">
+            <span class="block text-[11px] font-bold text-brand-teal">Pay QR</span>
+            <span id="status-payqr" class="block text-[10px] text-slate-500">Upload</span>
+            <input type="file" accept="image/*" onchange="uploadBrandImage('paymentQr', event)" class="hidden" />
+          </label>
+          <label class="p-2 rounded-lg border border-brand-border bg-brand-bg text-center cursor-pointer hover:border-brand-teal">
+            <span class="block text-[11px] font-bold text-brand-navy">Rate 5★ QR</span>
+            <span id="status-rateqr" class="block text-[10px] text-slate-500">Upload</span>
+            <input type="file" accept="image/*" onchange="uploadBrandImage('ratingQr', event)" class="hidden" />
+          </label>
+          <label class="p-2 rounded-lg border border-brand-border bg-brand-bg text-center cursor-pointer hover:border-brand-teal">
+            <span class="block text-[11px] font-bold text-brand-orange">Logo</span>
+            <span id="status-logo" class="block text-[10px] text-slate-500">Bundled</span>
+            <input type="file" accept="image/*" onchange="uploadBrandImage('logoImg', event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Firebase Sync Setup (Pre-connected with Offline Persistent Cache) -->
+      <div class="pt-2.5 border-t border-slate-100 space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-brand-navy">Firebase Live Sync (Cached)</p>
+          <span id="settings-sync-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Connecting...</span>
+        </div>
+        <p class="text-[10.5px] text-slate-600 bg-brand-bg border border-brand-border rounded-lg px-2.5 py-1.5 leading-snug">
+          Pre-connected to <strong>laundrywala-e4e81</strong> with <strong>IndexedDB Offline Cache</strong> enabled — reopening the app won't re-read unchanged customers or tasks.
+        </p>
+        <textarea id="set-firebase-json" rows="3" placeholder='Optional: paste custom firebaseConfig JSON to override default' class="w-full p-2 rounded-lg border border-brand-border text-[10px] font-mono"></textarea>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="saveCustomFirebaseConfig()" class="py-2 rounded-xl pt-navy-btn text-xs font-bold">Save &amp; Connect</button>
+          <button onclick="clearCustomFirebaseConfig()" class="py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">Use Default</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 5: EDIT TASK NOTE & CUSTOM CONFIRM DIALOG
+       ===================================================================== -->
+  <div id="modal-note" class="hidden fixed inset-0 z-50 bg-brand-navy/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-4 shadow-2xl">
+      <h3 class="text-sm font-bold text-brand-navy mb-2">📝 Note for this stop</h3>
+      <input type="hidden" id="edit-note-id" />
+      <input id="edit-note-text" type="text" maxlength="200" placeholder="e.g. Bill ₹350 / 2 blankets" class="w-full px-3 py-2 rounded-lg border border-brand-border text-xs mb-3" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeNoteModal()" class="py-2 rounded-lg bg-slate-100 text-xs font-bold">Cancel</button>
+        <button onclick="saveNoteModal()" class="py-2 rounded-lg bg-brand-teal text-white text-xs font-bold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-brand-navy/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-4 shadow-2xl">
+      <h3 id="confirm-title" class="text-sm font-bold text-brand-navy">Confirm</h3>
+      <p id="confirm-msg" class="text-xs text-slate-600 mt-1"></p>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button onclick="resolveConfirm(false)" class="py-2 rounded-lg bg-slate-100 text-xs font-bold">Cancel</button>
+        <button onclick="resolveConfirm(true)" class="py-2 rounded-lg bg-brand-orange text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST / 5s UNDO BAR -->
+  <div id="toast-bar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-brand-navy text-white px-3.5 py-2.5 rounded-xl shadow-xl flex items-center justify-between gap-2">
+    <span id="toast-msg" class="text-xs font-medium"></span>
+    <button id="toast-undo" onclick="undoLastDone()" class="hidden text-xs font-bold text-brand-gold uppercase px-2 py-1 rounded bg-white/10 shrink-0">Undo</button>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC
+       ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =====================================================================
+    // PRELOADED SAMPLE CUSTOMERS (Replace or add your own JSON here anytime)
+    // =====================================================================
+    const PRELOADED_CUSTOMERS = [
+      { id: 'sample_1', name: 'Ramesh Patil', phone: '9822011223', area: 'Pride World City', address: 'B-402, Kingsbury, Charholi', mapsUrl: '', isSample: true },
+      { id: 'sample_2', name: 'Kiran Mam', phone: '9850044556', area: 'Pride World City', address: 'A-1104, Long Island, Charholi', mapsUrl: '', isSample: true },
+      { id: 'sample_3', name: 'Suresh Deshmukh', phone: '9765099887', area: 'Tanish Orchid', address: 'Flat 305, Bldg C, Charholi Rd', mapsUrl: '', isSample: true },
+      { id: 'sample_4', name: 'Sneha Kulkarni', phone: '9923456789', area: 'Chovisawadi', address: 'Row House 12, Sai Park, Chovisawadi', mapsUrl: '', isSample: true },
+      { id: 'sample_5', name: 'Amit Joshi', phone: '9011223344', area: 'Wadmukhwadi', address: 'F-201, Silver Oak, Alandi Rd', mapsUrl: '', isSample: true }
+    ];
+
+    const SEED_CUSTOMERS = [["Abhi gaikwad","","",""],
+      ["Aishwarya shop","","",""],
+      ["Ajit Kalekar","","",""],
+      ["Ajit kalelkar","","",""],
+      ["Amol Ghadge","905","Genesis society; A4 building; flat number",""],
+      ["Aniket Tapkir","","",""],
+      ["Anil Kedare","511","Nexus gulmohar, Near Dabhade Sarkar chowk, Charoli Buduruk",""],
+      ["Anil toke","C-803","Anand Tarang","9970193670"],
+      ["Anuja Kavde","","",""],
+      ["Anuja Kawade","A4-804","Genesis Society",""],
+      ["Anuja kawde","","",""],
+      ["Arati jain","C903","Anand Tarang",""],
+      ["Arati Joshi","A709","Kingston zepro","9373326235"],
+      ["Arati more","","",""],
+      ["Archana Sanap","802; B wing","sankalp vastu(New Address)",""],
+      ["Arti jain","C-903","Anand tarng",""],
+      ["Arti more","","",""],
+      ["Ashok chandanshiv","A-001","Nandadeep Housing society","9730720977"],
+      ["Ashwini Sathe","","",""],
+      ["Avm C Deepak Negi","A4-804","Genesis Society",""],
+      ["AVM C Sushil More","H 604","Tanish orchid society phase 1",""],
+      ["Balshet thakur","","","9822116255"],
+      ["Balsheth Thakur","","",""],
+      ["Bansilal shital","","",""],
+      ["Bhagwan Patil","B302","",""],
+      ["Bhagyashree jadhav","","Nandadeep Soc","9960978920"],
+      ["Bharat Mittal","601","Vitthal Angan residency, near padmavati devi Mandir, Wadmukhwadi, Chorholi bk, Alandi Road 412105",""],
+      ["Bhayadhri Jadhav","","","9960978920"],
+      ["Charoli gaon","","",""],
+      ["Chaya Kalje","605; I wing","Tanish Orchid",""],
+      ["Chetan Hingmire","1102; D wing","Prathamesh Vrindavan",""],
+      ["Chordiya bansilal","","",""],
+      ["Deepak negi","A4-804","Genesis Society",""],
+      ["Dhanajay tapkir","","",""],
+      ["Dhananjay Tapkir","","Wadmukhwadi Charholi","9834429554"],
+      ["Dhanjay Tapkir","","",""],
+      ["Dikshant salve","C-103","Sankalp Vastu",""],
+      ["Dr Deshmukh","1105","Town square; opposite Tanish Orchid",""],
+      ["Dr Rajashri","","Khadi mashin road",""],
+      ["Dr. Rupali","A4-1105","genesis chs., near dighi police station",""],
+      ["Dr. Sathe","D-907","Sankalpawastu jannai",""],
+      ["Dr.ashwini sathe","D-907","sankalpawastu Jannai",""],
+      ["Ganesh more","","Azad Nagar",""],
+      ["Ganesh pund","A-505","Abhang Heights, charoli fata",""],
+      ["Gangadhar bodkhe","F-202","K.k.meadows society, Azadnagar, charholi- pune 412105",""],
+      ["Gayatri Girme","3B 502","Ravikiran apartment charholi; Alankapuram road",""],
+      ["Gorakh Agarkar","A507","Tanish Pearl Chrohali Dhabhade vasti",""],
+      ["Horala borana","702","Silvana",""],
+      ["Jadhav Priyanka","","","9960978920"],
+      ["Kajal Shukla","906","Buildjng a5, flat , Expat Genesis, near Dighi police station, Alandi road wadmukhwadi Pune",""],
+      ["Kalekar","","",""],
+      ["Keushnai raskar","","",""],
+      ["Krushnai raskar","","",""],
+      ["Libin","702; B wing","Rkl complex 7 FLOOR; Alankapuram sehjari",""],
+      ["Madhavi Kudale","908","Mhada wing; Near Balaji mandir; Wadhmukhwadi","9623819370"],
+      ["Madhvi kudale","908","Mahada",""],
+      ["Mahadevi kudale","908","Mhada wing; Near Balaji mandir; Wadhmukhwadi","9623819370"],
+      ["Mahesh Khedekar","904","Silvana",""],
+      ["Manoj Naike","A 206","Near Datta Mandir",""],
+      ["Mashavi kudale","908","Mahada",""],
+      ["Mayur lokhande","B -105","Dreams Carnival",""],
+      ["Mheta","","",""],
+      ["Mukund Auti","A 806","Riddhi Siddhi",""],
+      ["Mukund raskar","1204","Royal galaxy; Net Balaji Mandir",""],
+      ["Nikhil Tapkir","","",""],
+      ["Nilam","","",""],
+      ["Nilesh yewale","","",""],
+      ["Nitin Shinde","402","Tanish platinum",""],
+      ["Nutan lale","","",""],
+      ["Pooja jambulkar","806","A5 GENESIS SOCIETY NEAR DIGHI WADMUKHWADI POLICE STATION",""],
+      ["POOJA JAPULKAR","806","A5 GENESIS SOCIETY NEAR DIGHI WADMUKHWADI POLICE STATION",""],
+      ["Potgan","","",""],
+      ["Pradnya Thakur","","",""],
+      ["Pragati Korade","","",""],
+      ["Pragati Korde","103","Silvana County",""],
+      ["Pralhad bhat","903; no-1","Tanish orchid, F1 wing, Get",""],
+      ["Prasad Kulkarni","D-1007","tanish pearl",""],
+      ["Prashant Warangule","","","7030201414"],
+      ["Pratik bhat","903; no-1","Tanish orchid, F1 wing, Get",""],
+      ["Pratik Darade","C905","Anand tarang society charholi phata",""],
+      ["Preti sonar","","",""],
+      ["Pride city","","",""],
+      ["Priti sonar","","","8169057448 / 9503781183"],
+      ["Priyanka Dafal","1001; I wing","Tanishq orchid gate no 1","9730748204"],
+      ["Rahul Khoje","","काटे नगर 3","9604355753"],
+      ["Rahul koje","","",""],
+      ["Rajesh Mehata","B004","Prism City Green","8378838051"],
+      ["Ranmale drycleaning shirt","","",""],
+      ["Raut","","",""],
+      ["Reena Lodha","","",""],
+      ["Reenal lodha","","",""],
+      ["Renal lodha","","",""],
+      ["Rohit Dabhade","203; 1012","Silvana 904; Silvana 908; Silvana; Silvana",""],
+      ["Rohit dhabhade","","",""],
+      ["Rushikesh ads","101; A wing","arePranam tower flat",""],
+      ["Sachin Pawar","B-501","Kk Meadows Bulding",""],
+      ["Sagar phokharkar","802; C wing","Alankapuram wadmukhwadi; Akshay shrushti",""],
+      ["Sagar Pokharkar","802; C wing","Alankapuram wadmukhwadi; Akshay shrushti",""],
+      ["Sanap","","",""],
+      ["Sangita potgan","","",""],
+      ["Sangita potghan","","Green Villa society, E-rh २१, Sitai bunglow; Chovisawadi, charholi","9657975951"],
+      ["Sangram Devaradekar","B-1008","Swastik twin tower",""],
+      ["Sangram Ingle","I 1201","Phase 2, Yashada Supreme",""],
+      ["Sangram kamdi","802; A wing","Nandadeep society . Behind dominos pizza. Aalandi",""],
+      ["Sanket auti","A512","parshwa gold county charholi budruk near mhasoba mandir chauk",""],
+      ["Santosh Pal","A2-203","Address- , Genesis Society",""],
+      ["Sarang kamadi","802; A wing","Nandadeep society . Behind dominos pizza. Aalandi",""],
+      ["Sarita lonkar","1201","M building Tanish orchid Phase 2. Charoli bu",""],
+      ["Satish Gawade","","",""],
+      ["Shabaj shekh","","",""],
+      ["Shahbaj shekh","","",""],
+      ["Shanaj shekh","","",""],
+      ["Shankar sabale","601","Ravi Kiran Annexe building no.7 6th floor, Aalandi road wadmukhwadi, PIMPRI CHINCHWAD, MAHARASHTRA, 412105, India",""],
+      ["Sharad Ranmale","3A; 604","Ravikiran सोसायटी",""],
+      ["Shard ranmale","","",""],
+      ["Sheha Motewar","","Swarup varieties , near Balaji mandir, wadmukhwadi",""],
+      ["Shekh tyara","","",""],
+      ["Shobha chordiya","","",""],
+      ["Shridhar Patil","A-905","Shreeji Sharan soc, charhoki bk",""],
+      ["Shridhar Virde","F-602","KK MEADOWS SOCIETY",""],
+      ["Shubhangi Gadekar","2A -602","Ravikiran society, Wadhmuhwadi, Charholi",""],
+      ["Shubhankaroti Buildng","B302","",""],
+      ["Shweta Shrivastava","F1- 1001","Tanish Orchid, gate no 1",""],
+      ["Shweta shriwastv","101","Tanish orchid F1; 10th floor",""],
+      ["Soniya blue carpet","D 107","Nexus Gulmohar near Mhasoba Mandir Dabadhe sarkar chowk Charoli Budruk Pune 412105",""],
+      ["Sujata Phapale","A-701","Sai Tirupati Greens",""],
+      ["Sukanya Bhosle","","",""],
+      ["Sumit Desai","","","9405674694"],
+      ["Supriya Wagh","203; 1012","Silvana 904; Silvana 908; Silvana; Silvana",""],
+      ["Surekha dabhade","","",""],
+      ["Surekha Dhabhade","I 904","Tanish orchid",""],
+      ["Sushil More","H 604","Tanish Orchid",""],
+      ["Swapnil","B204","Pranam Tower",""],
+      ["Swapnil pranam tawer","","",""],
+      ["Sweta Shrivastava","","",""],
+      ["Tayra shekh","","",""],
+      ["Tejas","","GawasD202, Sankalp vastu",""],
+      ["Thathe","","",""],
+      ["Toke","","","9970193670"],
+      ["Trupti madam","903; I wing","Tanish Orchid",""],
+      ["Tushar Salunke","506","Phase 2; Alankapuram Society",""],
+      ["Tushar Thathe","","",""],
+      ["Uma shankr","A2-1002","Genesis society, please collect clothes from",""],
+      ["Vaibhav chature","","",""],
+      ["Vaishvi bodkhe","F-202","K.k.meadows society, Azadnagar, charholi- pune 412105",""],
+      ["Valmik jagdale","404; A wing","Shrusti homes",""],
+      ["Varma","","","7820868723"],
+      ["Vasa Padve","","",""],
+      ["Vasant Padve","806; C wing","Flat, Spring Valley, Near Sketch Hotel Wadmukh Wadi Charholi",""],
+      ["Ved Satpute","","",""],
+      ["Vijay Rasal","","",""],
+      ["Vijay sankpal","202","Ravikiran annex wadmukhvadi bld NO 7",""],
+      ["Vikram wable","B 604","sapphire tower opposite Redcliff school",""],
+      ["Vinayak Bharti","D701","Ridhi Sidhi Tower",""],
+      ["Vinod mess","","","7218282383"],
+      ["Viram wable","B 604","sapphire tower opposite Redcliff school charoli",""],
+      ["Vishal Pandagale","A-902","9 th floor Akshay shrushti",""],
+      ["Vishal pandagle","A-902","Akshay shrusti",""],
+      ["Vishal Thosar","B-1003","Tanish pearls",""],
+      ["Vrunda bandishiti","608; G wing","Tanish pearl Mahesh Angal",""],
+      ["Vrunda Bandishti","608; G wing","Tanish plearl",""],
+      ["Yash kamble","","",""],
+      ["काजल शुक्ला","९०६","बिल्डजंग ए५, फ्लॅट , *जेनेसिस* दिघी पोलिस स्टेशनजवळ, आळंदी रोड वडमुखवाडी पुणे",""]];
+    const LS_SEED = 'plw_seed_v2';
+
+    // Inline SVG Brand Logo (Accurate replica of Professional Laundrywala logo)
+    const BRAND_LOGO_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="20" width="80" height="80" rx="14" transform="rotate(45 60 60)" fill="#0B9BA3" />
+        <path d="M60 22 C60 15, 68 15, 68 21 C68 25, 62 26, 60 29 L60 33" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M60 32 L93 52 C96 54, 95 59, 91 59 L29 59 C25 59, 24 54, 27 52 Z" fill="#E54D26" stroke="#0B2B4C" stroke-width="2"/>
+        <circle cx="60" cy="40" r="2.8" fill="#0B9BA3"/>
+        <rect x="25" y="55" width="70" height="4.5" rx="2" fill="#0B2B4C"/>
+        <rect x="11" y="62" width="98" height="24" rx="12" fill="#16B5D8" stroke="#0B2B4C" stroke-width="3"/>
+        <circle cx="19" cy="74" r="2.5" fill="#0B2B4C"/>
+        <circle cx="101" cy="74" r="2.5" fill="#0B2B4C"/>
+        <text x="60" y="79" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="13.5" fill="#0B2B4C">लॉन्ड्रीवाला</text>
+        <text x="60" y="99" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="8.5" letter-spacing="1.2" fill="#FFFFFF">SERVICES</text>
+      </svg>
+    `;
+
+    // LocalStorage Keys
+    const LS_ROLE = 'plw_session_role';
+    const LS_CUSTOMERS = 'plw_customers_v1';
+    const LS_TASKS = 'plw_tasks_v1';
+    const LS_SETTINGS = 'plw_settings_v1';
+    const LS_BRANDING = 'plw_branding_v1';
+    const LS_FB_CONFIG = 'plw_custom_fb_config';
+    const LS_LOGO_OVERRIDE = 'pt_custom_logo_override';
+
+    // Default Firebase project (shared with ProLaundrywala Billing app).
+    // Can still be overridden anytime from Settings → Firebase Config JSON.
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBdLGMMTOG3s2NOkAx7esRcqbN_vWKxQ0g",
+      authDomain: "laundrywala-e4e81.firebaseapp.com",
+      projectId: "laundrywala-e4e81",
+      storageBucket: "laundrywala-e4e81.firebasestorage.app",
+      messagingSenderId: "777819808264",
+      appId: "1:777819808264:web:7a152ded8e18c5a524e7bd",
+      measurementId: "G-901W1TD1RR"
+    };
+
+    // Global State
+    const state = {
+      useFirebase: false,
+      db: null,
+      auth: null,
+      user: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'plw-dispatch-v1',
+      role: null,
+      loginSelectedRole: 'owner',
+      pinBuffer: '',
+      filter: 'ALL', // ALL | PICK | DROP
+      customers: [],
+      tasks: [],
+      settings: { ownerPin: '1234', riderPin: '0000', shopAddress: 'Charholi Budruk, Pimpri-Chinchwad' },
+      branding: { paymentQr: '', ratingQr: '', logoImg: '' },
+      activeQrType: 'payment',
+      pendingImportRows: [],
+      lastDeletedTask: null,
+      toastTimer: null,
+      confirmCb: null,
+      drag: null,
+      renderPending: false,
+      fbPending: true,
+      fbConfigured: false,
+      customersSynced: false,
+      seeding: false,
+      returnToList: false
+    };
+
+    // Helpers
+    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const cleanPhone = (p) => {
+      const first = String(p || '').split(/[\/,;]|\bor\b/i)[0];
+      let d = first.replace(/[^\d]/g, '');
+      if (d.length === 11 && d[0] === '0') d = d.slice(1);
+      if (d.length === 12 && d.startsWith('91')) return '+' + d;
+      return (first.trim().startsWith('+') ? '+' : '') + d;
+    };
+    const phoneKey = (p) => cleanPhone(p).replace(/^\+?91(?=\d{10}$)/, '');
+    const normKey = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const custKey = (c) => [c.name, c.address, c.area].map(normKey).join('|');
+    const getTodayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+
+    function getCarryOverBadge(dateStr) {
+      if (!dateStr) return '';
+      const today = getTodayStr();
+      if (dateStr >= today) return '';
+      const diff = Math.round((new Date(today + 'T00:00:00') - new Date(dateStr + 'T00:00:00')) / 86400000);
+      if (diff <= 0) return '';
+      return diff === 1 ? 'YESTERDAY' : `${diff}d OLD`;
+    }
+
+    // Maps use ONLY the society address (flat / wing is never sent to Google Maps)
+    function societyQuery(task) {
+      const raw = String(task.area || '').replace(/\bflat\s*(no\.?|number)\b/gi, '').replace(/[;|]+/g, ',').replace(/\s+/g, ' ').trim();
+      const seen = new Set();
+      const parts = [];
+      raw.split(',').forEach((p) => {
+        const t = p.trim();
+        const k = t.toLowerCase();
+        if (t && !seen.has(k)) { seen.add(k); parts.push(t); }
+      });
+      let q = parts.join(', ');
+      if (!q) return '';
+      if (!/charholi|charoli|chorholi|chovisawadi|wadmukhwadi|wadhmukhwadi|alandi|aalandi|moshi|dighi|pimpri|pune/i.test(q)) q += ', Charholi';
+      if (!/pimpri|pune|maharashtra/i.test(q)) q += ', Pimpri-Chinchwad, Maharashtra';
+      return q;
+    }
+
+    function hasCustomMapsUrl(task) {
+      return Boolean(task.mapsUrl && /^https?:\/\//i.test(task.mapsUrl.trim()));
+    }
+
+    function buildStopMapUrl(task) {
+      if (hasCustomMapsUrl(task)) return task.mapsUrl.trim();
+      const q = societyQuery(task);
+      if (!q) return '';
+      return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}&travelmode=driving`;
+    }
+
+    // Route links: every society in the queue (each society once). Google Maps links hold max 10 stops,
+    // so longer lists are split into Route 1, Route 2 ...
+    function buildFullRoutes(tasks) {
+      const stops = [];
+      const seen = new Set();
+      let skipped = 0;
+      tasks.forEach((t) => {
+        const q = societyQuery(t);
+        if (!q) { skipped++; return; }
+        const k = q.toLowerCase();
+        if (seen.has(k)) return;
+        seen.add(k);
+        stops.push(q);
+      });
+      const chunks = [];
+      for (let i = 0; i < stops.length; i += 10) {
+        const enc = stops.slice(i, i + 10).map((q) => encodeURIComponent(q));
+        let url = `https://www.google.com/maps/dir/?api=1&destination=${enc[enc.length - 1]}&travelmode=driving`;
+        if (enc.length > 1) url += `&waypoints=${enc.slice(0, -1).join('%7C')}`;
+        chunks.push({ url, count: enc.length });
+      }
+      return { chunks, skipped, total: stops.length };
+    }
+
+    // =====================================================================
+    // LOCAL STORAGE PERSISTENCE & FIREBASE REAL-TIME SYNC
+    // =====================================================================
+    function loadLocalState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(LS_SETTINGS) || 'null');
+        if (s) state.settings = { ...state.settings, ...s };
+        const b = JSON.parse(localStorage.getItem(LS_BRANDING) || 'null');
+        if (b) state.branding = { ...state.branding, ...b };
+        const c = JSON.parse(localStorage.getItem(LS_CUSTOMERS) || 'null');
+        state.customers = Array.isArray(c) ? c : [...PRELOADED_CUSTOMERS];
+        const t = JSON.parse(localStorage.getItem(LS_TASKS) || 'null');
+        state.tasks = Array.isArray(t) ? t : [];
+      } catch (e) {
+        state.customers = [...PRELOADED_CUSTOMERS];
+        state.tasks = [];
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LS_SETTINGS, JSON.stringify(state.settings));
+        localStorage.setItem(LS_BRANDING, JSON.stringify(state.branding));
+        localStorage.setItem(LS_CUSTOMERS, JSON.stringify(state.customers));
+        localStorage.setItem(LS_TASKS, JSON.stringify(state.tasks));
+      } catch (e) { /* quota ignore */ }
+    }
+
+    async function initFirebase() {
+      let fbConfig = null;
+      const customJson = localStorage.getItem(LS_FB_CONFIG);
+      if (customJson) {
+        try { fbConfig = JSON.parse(customJson); } catch (e) {}
+      }
+      if (!fbConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { fbConfig = JSON.parse(__firebase_config); } catch (e) {}
+      }
+      if (!fbConfig && DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
+        fbConfig = DEFAULT_FIREBASE_CONFIG;
+      }
+
+      state.fbConfigured = Boolean(fbConfig && fbConfig.apiKey);
+      if (!state.fbConfigured) {
+        state.fbPending = false;
+        setSyncStatus(false, 'Not synced (local)');
+        maybeSeedCustomers();
+        return;
+      }
+
+      try {
+        const app = initializeApp(fbConfig);
+        // Persistent IndexedDB offline cache (100 MB cap) so reopening the app
+        // serves unchanged customers & tasks from phone storage (0 extra reads).
+        try {
+          state.db = initializeFirestore(app, {
+            localCache: persistentLocalCache({
+              tabManager: persistentMultipleTabManager(),
+              cacheSizeBytes: 100 * 1024 * 1024
+            })
+          });
+        } catch (cacheErr) {
+          state.db = getFirestore(app);
+        }
+        state.auth = getAuth(app);
+
+        // RULE 3: Authenticate BEFORE any Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !customJson) {
+          const cred = await signInWithCustomToken(state.auth, __initial_auth_token);
+          state.user = cred.user;
+        } else {
+          const cred = await signInAnonymously(state.auth);
+          state.user = cred.user;
+        }
+
+        state.useFirebase = true;
+        state.fbPending = false;
+        setSyncStatus(true, 'Live Synced');
+        subscribeFirestore();
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        state.fbPending = false;
+        setSyncStatus(false, 'Not synced (local)');
+      }
+    }
+
+    // RULE 1: Strict public data paths
+    const colCustomers = () => collection(state.db, 'artifacts', state.appId, 'public', 'data', 'customers');
+    const colTasks = () => collection(state.db, 'artifacts', state.appId, 'public', 'data', 'tasks');
+    const docSettings = () => doc(state.db, 'artifacts', state.appId, 'public', 'data', 'settings', 'config');
+    const docBranding = () => doc(state.db, 'artifacts', state.appId, 'public', 'data', 'branding', 'assets');
+
+    function subscribeFirestore() {
+      if (!state.user) return;
+
+      onSnapshot(docSettings(), (snap) => {
+        if (snap.exists()) {
+          state.settings = { ...state.settings, ...snap.data() };
+          saveLocalState();
+          renderAll();
+        }
+      }, (err) => console.error('Settings sync err:', err));
+
+      onSnapshot(docBranding(), (snap) => {
+        if (snap.exists()) {
+          state.branding = { ...state.branding, ...snap.data() };
+          saveLocalState();
+          renderLogos();
+          updateBrandingStatusLabels();
+        }
+      }, (err) => console.error('Branding sync err:', err));
+
+      // RULE 2: Simple collection queries, sort in JS
+      onSnapshot(colCustomers(), (snap) => {
+        state.customersSynced = true;
+        if (snap.empty && state.customers.length > 0 && state.customers.every(c => c.isSample)) {
+          // Keep preloaded samples locally until user adds/imports real data
+          renderAll();
+          maybeSeedCustomers();
+          return;
+        }
+        state.customers = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        saveLocalState();
+        renderAll();
+        maybeSeedCustomers();
+      }, (err) => console.error('Customers sync err:', err));
+
+      onSnapshot(colTasks(), (snap) => {
+        state.tasks = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.orderIndex ?? 9999) - (b.orderIndex ?? 9999));
+        saveLocalState();
+        renderAll();
+      }, (err) => console.error('Tasks sync err:', err));
+    }
+
+    function setSyncStatus(isLive, text) {
+      const dot = isLive ? 'bg-emerald-400' : 'bg-amber-400';
+      const loginBadge = document.getElementById('login-sync-badge');
+      if (loginBadge) loginBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${dot}"></span><span>${esc(text)}</span>`;
+      const hdrDot = document.getElementById('header-sync-dot');
+      const hdrTxt = document.getElementById('header-sync-text');
+      if (hdrDot) hdrDot.className = `w-1.5 h-1.5 rounded-full ${dot}`;
+      if (hdrTxt) hdrTxt.textContent = text;
+      const setSt = document.getElementById('settings-sync-status');
+      if (setSt) {
+        setSt.textContent = text;
+        setSt.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${isLive ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      }
+    }
+
+    // =====================================================================
+    // BRAND LOGO RENDERING (Uses bundled ./logo.png unless replaced in Pro Tracker)
+    // =====================================================================
+    function renderLogos() {
+      const useCustom = localStorage.getItem(LS_LOGO_OVERRIDE) === '1' && Boolean(state.branding.logoImg);
+      const src = useCustom ? state.branding.logoImg : './logo.png';
+      const containers = [document.getElementById('login-logo-wrap'), document.getElementById('header-logo-wrap')];
+      containers.forEach((el) => {
+        if (!el) return;
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'Pro Tracker';
+        img.className = 'w-full h-full object-contain rounded-lg';
+        img.onerror = () => { el.innerHTML = BRAND_LOGO_SVG; };
+        el.innerHTML = '';
+        el.appendChild(img);
+      });
+    }
+
+    function probeLocalLogo() {
+      renderLogos();
+    }
+
+    // =====================================================================
+    // PERSISTENT LOGIN & PIN HANDLING
+    // =====================================================================
+    window.selectLoginRole = function (role) {
+      state.loginSelectedRole = role;
+      state.pinBuffer = '';
+      updatePinDots();
+      document.getElementById('login-pin-error').textContent = '';
+
+      const isOwner = role === 'owner';
+      document.getElementById('login-tab-owner').className = isOwner
+        ? 'py-2 rounded-xl text-xs font-bold pt-pill-btn is-active'
+        : 'py-2 rounded-xl text-xs font-bold pt-pill-btn';
+      document.getElementById('login-tab-rider').className = !isOwner
+        ? 'py-2 rounded-xl text-xs font-bold pt-pill-btn is-active'
+        : 'py-2 rounded-xl text-xs font-bold pt-pill-btn';
+
+      const card = document.getElementById('login-pin-card');
+      card.className = isOwner
+        ? 'rounded-2xl p-3.5 text-white transition-all pt-pin-panel-owner'
+        : 'rounded-2xl p-3.5 text-white transition-all pt-pin-panel-rider';
+
+      document.getElementById('login-role-title').textContent = isOwner ? 'Owner Portal PIN' : 'Rider App PIN';
+      document.getElementById('login-role-hint').textContent = isOwner ? 'Enter 4-digit PIN (Default: 1234)' : 'Enter 4-digit PIN (Default: 0000)';
+    };
+
+    window.pressPinDigit = function (d) {
+      if (state.pinBuffer.length >= 4) return;
+      state.pinBuffer += d;
+      document.getElementById('login-pin-error').textContent = '';
+      updatePinDots();
+      if (state.pinBuffer.length === 4) {
+        setTimeout(verifyPin, 100);
+      }
+    };
+
+    window.backspacePin = function () {
+      state.pinBuffer = state.pinBuffer.slice(0, -1);
+      updatePinDots();
+    };
+
+    window.clearPin = function () {
+      state.pinBuffer = '';
+      updatePinDots();
+    };
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#login-pin-dots .pin-dot');
+      const fill = state.loginSelectedRole === 'owner' ? 'bg-white border-white' : 'bg-brand-gold border-brand-gold';
+      dots.forEach((dot, i) => {
+        dot.className = `pin-dot w-3.5 h-3.5 rounded-full border-2 ${i < state.pinBuffer.length ? fill : 'border-white/70 bg-transparent'}`;
+      });
+    }
+
+    function verifyPin() {
+      const expected = state.loginSelectedRole === 'owner' ? (state.settings.ownerPin || '1234') : (state.settings.riderPin || '0000');
+      if (state.pinBuffer === expected) {
+        enterWorkspace(state.loginSelectedRole, true);
+      } else {
+        const dots = document.getElementById('login-pin-dots');
+        dots.classList.add('animate-shake');
+        document.getElementById('login-pin-error').textContent = 'Wrong PIN. Try again.';
+        setTimeout(() => {
+          dots.classList.remove('animate-shake');
+          state.pinBuffer = '';
+          updatePinDots();
+        }, 320);
+      }
+    }
+
+    function enterWorkspace(role, persist) {
+      state.role = role;
+      if (persist) {
+        try { localStorage.setItem(LS_ROLE, role); } catch (e) {}
+      }
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-main').classList.remove('hidden');
+
+      const isOwner = role === 'owner';
+      document.getElementById('main-header').className = 'pt-header h-[56px] px-2.5 text-brand-navy sticky top-0 z-30 flex items-center justify-between gap-1.5';
+      document.getElementById('header-role-badge').textContent = isOwner ? 'OWNER' : 'RIDER';
+      document.getElementById('header-role-badge').className = isOwner
+        ? 'text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-brand-tealLight text-[#006978] shrink-0'
+        : 'text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-[#FFF0E9] text-[#E04306] shrink-0';
+
+      document.getElementById('owner-dispatch-bar').classList.toggle('hidden', !isOwner);
+      document.getElementById('hdr-btn-payqr').classList.toggle('hidden', !isOwner);
+      document.getElementById('hdr-btn-rateqr').classList.toggle('hidden', !isOwner);
+      document.getElementById('hdr-btn-customers').classList.toggle('hidden', !isOwner);
+      document.getElementById('hdr-btn-settings').classList.toggle('hidden', !isOwner);
+      document.getElementById('rider-bottom-bar').classList.toggle('hidden', isOwner);
+
+      renderAll();
+      maybeSeedCustomers();
+    }
+
+    window.confirmLogout = function () {
+      openConfirm('Logout / Switch Role?', 'You will return to the login screen.', () => {
+        try { localStorage.removeItem(LS_ROLE); } catch (e) {}
+        const prev = state.role || 'owner';
+        state.role = null;
+        document.getElementById('view-main').classList.add('hidden');
+        document.getElementById('view-login').classList.remove('hidden');
+        selectLoginRole(prev);
+      });
+    };
+
+    // =====================================================================
+    // RENDERING: ULTRA-COMPACT QUEUE & SEARCH
+    // =====================================================================
+    window.setFilter = function (f) {
+      state.filter = f;
+      renderAll();
+    };
+
+    function renderAll() {
+      if (state.drag && state.drag.active) { state.renderPending = true; return; }
+      const all = state.tasks;
+      const pickCount = all.filter(t => t.type === 'PICK' || t.type === 'BOTH').length;
+      const dropCount = all.filter(t => t.type === 'DROP' || t.type === 'BOTH').length;
+
+      // Filter pills
+      const setPill = (id, active, label) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = label;
+        el.className = active
+          ? 'px-2.5 py-1 rounded-xl text-[11px] font-bold pt-pill-btn is-active'
+          : 'px-2.5 py-1 rounded-xl text-[11px] font-bold pt-pill-btn';
+      };
+      setPill('filter-all', state.filter === 'ALL', `All (${all.length})`);
+      setPill('filter-pick', state.filter === 'PICK', `Pick (${pickCount})`);
+      setPill('filter-drop', state.filter === 'DROP', `Drop (${dropCount})`);
+
+      const filtered = all.filter((t) => {
+        if (state.filter === 'PICK') return t.type === 'PICK' || t.type === 'BOTH';
+        if (state.filter === 'DROP') return t.type === 'DROP' || t.type === 'BOTH';
+        return true;
+      });
+
+      // Route links (all societies; queue order does not limit what is sent)
+      const routeBox = document.getElementById('route-links');
+      if (routeBox) {
+        const r = buildFullRoutes(filtered);
+        routeBox.innerHTML = r.chunks.map((c, i) =>
+          `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl text-[11px] font-bold pt-orange-btn active:scale-95 inline-flex items-center gap-1">📍 Route${r.chunks.length > 1 ? ' ' + (i + 1) : ''} (${c.count})</a>`
+        ).join('') + (r.skipped
+          ? `<span class="text-[10px] font-semibold text-amber-700">⚠ ${r.skipped} no society</span>`
+          : '');
+      }
+      const hint = document.getElementById('drag-hint');
+      if (hint) hint.classList.toggle('hidden', filtered.length < 2);
+
+      const listEl = document.getElementById('tasks-list');
+      const emptyEl = document.getElementById('empty-state');
+
+      if (!filtered.length) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        const isOwner = state.role === 'owner';
+
+        listEl.innerHTML = filtered.map((t, idx) => {
+          const badge = t.type === 'PICK'
+            ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-brand-teal text-white uppercase">PICK</span>'
+            : t.type === 'DROP'
+              ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-brand-orange text-white uppercase">DROP</span>'
+              : '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-brand-navy text-white uppercase">PICK+DROP</span>';
+
+          const carry = getCarryOverBadge(t.createdDate);
+          const carryHtml = carry
+            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300 uppercase">${esc(carry)}</span>`
+            : '';
+
+          const tel = cleanPhone(t.phone);
+          const mapHref = buildStopMapUrl(t);
+          const addrLine = [t.address, t.area].filter(Boolean).join(' • ');
+          const paidPill = t.paid
+            ? `<button onclick="togglePaid('${t.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10.5px] font-bold active:scale-95">✓ Paid</button>`
+            : `<button onclick="togglePaid('${t.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-300 text-[10.5px] font-bold active:scale-95">₹ Unpaid</button>`;
+
+          const accentCls = t.type === 'PICK' ? 'accent-pick' : (t.type === 'DROP' ? 'accent-drop' : 'accent-both');
+          return `
+            <div data-id="${t.id}" class="task-card pt-card ${accentCls} px-3 py-2.5 space-y-1.5">
+              <!-- Line 1: Seq + Name + Badges -->
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                  <span class="w-5 h-5 rounded bg-brand-bg border border-brand-border text-brand-navy text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <span class="text-[13.5px] font-bold text-brand-navy truncate max-w-[140px]">${esc(t.customerName)}</span>
+                  ${badge}
+                  ${carryHtml}
+                </div>
+              </div>
+
+              <!-- Line 2: Compact Address + Optional Note -->
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-[11.5px] text-slate-600 line-clamp-2-tight min-w-0">
+                  ${esc(addrLine) || '<span class="text-slate-400">No address</span>'}
+                </p>
+                ${paidPill}
+              </div>
+              ${t.note ? `<button onclick="openNoteModal('${t.id}')" class="block w-full text-left text-[12px] font-semibold text-brand-orange bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 break-words">📝 ${esc(t.note)}</button>` : ''}
+
+              <!-- Line 3: Compact Action Buttons (Call, Map, Done + Owner Edit/Del) -->
+              <div class="flex items-center justify-between gap-1.5 pt-0.5">
+                <div class="flex items-center gap-1.5">
+                  ${tel
+                    ? `<a href="tel:${esc(tel)}" class="px-2.5 py-1 rounded-lg bg-brand-bg border border-brand-border text-brand-navy text-[11px] font-bold inline-flex items-center gap-1 active:scale-95">📞 Call</a>`
+                    : `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-semibold">No Phone</span>`}
+                  ${mapHref
+                    ? `<a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-brand-bg border border-brand-border text-brand-tealDark text-[11px] font-bold inline-flex items-center gap-1 active:scale-95">📍 Map</a>`
+                    : `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-semibold">No Society</span>`}
+                  <button onclick="openNoteModal('${t.id}')" title="Note (bill amount / message)" class="px-2 py-1 rounded-lg ${t.note ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'} text-[11px] font-bold">📝</button>
+                </div>
+                <div class="flex items-center gap-1">
+                  ${isOwner ? `<button onclick="confirmDeleteTask('${t.id}')" title="Remove" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">✕</button>` : ''}
+                  <button onclick="markTaskDone('${t.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs active:scale-95">✓ Done</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCustomersDirectory();
+      renderQuickSearch();
+    }
+
+    // =====================================================================
+    // OWNER QUICK SEARCH (1-TAP PICK / DROP / BOTH)
+    // =====================================================================
+    window.renderQuickSearch = function () {
+      const input = document.getElementById('quick-search-input');
+      const clearBtn = document.getElementById('quick-search-clear');
+      const resEl = document.getElementById('quick-search-results');
+      if (!input || !resEl) return;
+
+      const q = input.value.trim();
+      clearBtn.classList.toggle('hidden', !q);
+
+      if (!q) {
+        resEl.classList.add('hidden');
+        return;
+      }
+
+      const low = q.toLowerCase();
+      const matches = state.customers.filter((c) =>
+        (c.name || '').toLowerCase().includes(low) ||
+        (c.phone || '').toLowerCase().includes(low) ||
+        (c.area || '').toLowerCase().includes(low) ||
+        (c.address || '').toLowerCase().includes(low)
+      ).slice(0, 8);
+
+      resEl.classList.remove('hidden');
+      if (!matches.length) {
+        resEl.innerHTML = `
+          <div class="p-2.5 text-center space-y-1.5">
+            <p class="text-[11px] text-slate-500">No saved customer matching "${esc(q)}"</p>
+            <button onclick="openCustomerModal(null, '${esc(q).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-brand-teal text-white text-xs font-bold">
+              + Add "${esc(q)}" as New Customer
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      resEl.innerHTML = matches.map((c) => `
+        <div class="px-2.5 py-2 flex items-center justify-between gap-2 hover:bg-brand-bg/50">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-brand-navy truncate">${esc(c.name)} <span class="font-normal text-[10px] text-slate-500">${esc(c.phone)}</span></p>
+            <p class="text-[10.5px] text-slate-500 truncate">${esc([c.address, c.area].filter(Boolean).join(' • ') || 'No address yet')}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="quickDispatch('${c.id}','PICK')" class="px-2 py-1 rounded-md bg-brand-teal text-white text-[10px] font-bold active:scale-95">Pick</button>
+            <button onclick="quickDispatch('${c.id}','DROP')" class="px-2 py-1 rounded-md bg-brand-orange text-white text-[10px] font-bold active:scale-95">Drop</button>
+            <button onclick="quickDispatch('${c.id}','BOTH')" class="px-2 py-1 rounded-md bg-brand-navy text-white text-[10px] font-bold active:scale-95">Both</button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.clearQuickSearch = function () {
+      document.getElementById('quick-search-input').value = '';
+      renderQuickSearch();
+    };
+
+    window.quickDispatch = async function (custId, type) {
+      const c = state.customers.find((x) => x.id === custId);
+      if (!c) return;
+      const noteInput = document.getElementById('quick-note-input');
+      const note = noteInput ? noteInput.value.trim() : '';
+      await addTask(c, type, note);
+      if (noteInput) noteInput.value = '';
+      clearQuickSearch();
+    };
+
+    // =====================================================================
+    // TASK CRUD (ZERO HISTORY + 5s UNDO + LIVE REORDER)
+    // =====================================================================
+    async function addTask(customer, type, note = '') {
+      const maxOrder = state.tasks.reduce((m, t) => Math.max(m, t.orderIndex ?? 0), 0);
+      const payload = {
+        customerId: customer.id,
+        customerName: customer.name,
+        phone: customer.phone || '',
+        area: customer.area || '',
+        address: customer.address || '',
+        mapsUrl: customer.mapsUrl || '',
+        type, // PICK | DROP | BOTH
+        note,
+        paid: false,
+        orderIndex: maxOrder + 1,
+        createdDate: getTodayStr(),
+        createdAt: Date.now()
+      };
+
+      if (state.useFirebase && state.user) {
+        await addDoc(colTasks(), payload);
+      } else {
+        state.tasks.push({ id: 't_' + Date.now() + Math.random().toString(36).slice(2, 6), ...payload });
+        saveLocalState();
+        renderAll();
+      }
+      showToast(`Added ${type === 'BOTH' ? 'Pick+Drop' : type} for ${customer.name}`);
+    }
+
+    window.markTaskDone = async function (taskId) {
+      const t = state.tasks.find((x) => x.id === taskId);
+      if (!t) return;
+      state.lastDeletedTask = { ...t };
+
+      if (state.useFirebase && state.user) {
+        await deleteDoc(doc(colTasks(), taskId));
+      } else {
+        state.tasks = state.tasks.filter((x) => x.id !== taskId);
+        saveLocalState();
+        renderAll();
+      }
+      showToast(`Done: ${t.customerName}`, true);
+    };
+
+    window.togglePaid = async function (taskId) {
+      const t = state.tasks.find((x) => x.id === taskId);
+      if (!t) return;
+      const paid = !t.paid;
+      t.paid = paid;
+      saveLocalState();
+      renderAll();
+      if (state.useFirebase && state.user) {
+        try {
+          await updateDoc(doc(colTasks(), taskId), { paid });
+        } catch (e) {
+          const again = state.tasks.find((x) => x.id === taskId);
+          if (again) again.paid = !paid;
+          saveLocalState();
+          renderAll();
+          showToast('Could not update payment');
+          return;
+        }
+      }
+      showToast(paid ? `Paid ✓ ${t.customerName}` : `Unpaid: ${t.customerName}`);
+    };
+
+    window.undoLastDone = async function () {
+      if (!state.lastDeletedTask) return;
+      const restore = { ...state.lastDeletedTask };
+      const id = restore.id;
+      delete restore.id;
+      state.lastDeletedTask = null;
+      hideToast();
+
+      if (state.useFirebase && state.user) {
+        await setDoc(doc(colTasks(), id), restore);
+      } else {
+        state.tasks.push({ id, ...restore });
+        state.tasks.sort((a, b) => (a.orderIndex ?? 9999) - (b.orderIndex ?? 9999));
+        saveLocalState();
+        renderAll();
+      }
+      showToast('Restored to queue');
+    };
+
+    window.confirmDeleteTask = function (taskId) {
+      openConfirm('Remove Stop?', 'Delete this stop from the live queue?', async () => {
+        if (state.useFirebase && state.user) {
+          await deleteDoc(doc(colTasks(), taskId));
+        } else {
+          state.tasks = state.tasks.filter((x) => x.id !== taskId);
+          saveLocalState();
+          renderAll();
+        }
+        showToast('Stop removed');
+      });
+    };
+
+    window.groupTasksByArea = async function () {
+      if (state.tasks.length < 2) return;
+      const sorted = [...state.tasks].sort((a, b) => {
+        const cmp = (a.area || '').toLowerCase().localeCompare((b.area || '').toLowerCase());
+        return cmp !== 0 ? cmp : (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
+      });
+      await persistOrder(sorted);
+      showToast('Grouped by Society / Area');
+    };
+
+    async function persistOrder(list) {
+      const changed = [];
+      list.forEach((t, i) => {
+        if (t.orderIndex !== i + 1) { t.orderIndex = i + 1; changed.push(t); }
+      });
+      state.tasks = list;
+      saveLocalState();
+      renderAll();
+      if (state.useFirebase && state.user && changed.length) {
+        await Promise.all(changed.map((t) => updateDoc(doc(colTasks(), t.id), { orderIndex: t.orderIndex })));
+      }
+    }
+
+    function getFilteredTasks() {
+      return state.tasks.filter((t) => {
+        if (state.filter === 'PICK') return t.type === 'PICK' || t.type === 'BOTH';
+        if (state.filter === 'DROP') return t.type === 'DROP' || t.type === 'BOTH';
+        return true;
+      });
+    }
+
+    async function reorderTask(id, beforeId) {
+      const full = [...state.tasks];
+      const from = full.findIndex((t) => t.id === id);
+      if (from < 0) return;
+      const [moved] = full.splice(from, 1);
+      let to = full.length;
+      if (beforeId) {
+        const i = full.findIndex((t) => t.id === beforeId);
+        if (i >= 0) to = i;
+      } else {
+        const visible = getFilteredTasks().filter((t) => t.id !== id);
+        if (visible.length) {
+          const i = full.findIndex((t) => t.id === visible[visible.length - 1].id);
+          if (i >= 0) to = i + 1;
+        }
+      }
+      full.splice(to, 0, moved);
+      if (full.map((t) => t.id).join() === state.tasks.map((t) => t.id).join()) return;
+      await persistOrder(full);
+    }
+
+    // =====================================================================
+    // HOLD & DRAG TO REORDER (guide line shows where the stop will land)
+    // =====================================================================
+    function initDragReorder() {
+      const list = document.getElementById('tasks-list');
+      list.addEventListener('pointerdown', onDragPointerDown);
+      list.addEventListener('contextmenu', (e) => { if (e.target.closest('.task-card')) e.preventDefault(); });
+      // once a drag is active, stop the page from scrolling under the finger
+      document.addEventListener('touchmove', (e) => {
+        if (state.drag && state.drag.active && e.cancelable) e.preventDefault();
+      }, { passive: false });
+    }
+
+    function onDragPointerDown(e) {
+      if (state.drag) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('button, a, input, textarea, select')) return;
+      const card = e.target.closest('.task-card');
+      if (!card) return;
+      const d = {
+        active: false, id: card.dataset.id, card, pointerId: e.pointerId,
+        startX: e.clientX, startY: e.clientY, y: e.clientY, grabDY: 0,
+        beforeId: null, ghost: null, line: null, timer: null, raf: 0
+      };
+      state.drag = d;
+      d.timer = setTimeout(() => startDrag(d), 380);
+      document.addEventListener('pointermove', onDragMove);
+      document.addEventListener('pointerup', onDragEnd);
+      document.addEventListener('pointercancel', onDragCancel);
+    }
+
+    function startDrag(d) {
+      if (state.drag !== d) return;
+      d.active = true;
+      try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+      const r = d.card.getBoundingClientRect();
+      d.grabDY = d.startY - r.top;
+      d.ghost = d.card.cloneNode(true);
+      d.ghost.removeAttribute('data-id');
+      d.ghost.classList.add('drag-ghost');
+      d.ghost.style.width = r.width + 'px';
+      d.ghost.style.left = r.left + 'px';
+      d.ghost.style.top = r.top + 'px';
+      document.body.appendChild(d.ghost);
+      d.card.classList.add('drag-source');
+      d.line = document.createElement('div');
+      d.line.className = 'drop-line';
+      document.getElementById('tasks-list').appendChild(d.line);
+      document.body.classList.add('dragging');
+      updateDrag(d);
+      d.raf = requestAnimationFrame(dragAutoScroll);
+    }
+
+    function updateDrag(d) {
+      d.ghost.style.top = (d.y - d.grabDY) + 'px';
+      const list = document.getElementById('tasks-list');
+      const cards = [...list.querySelectorAll('.task-card')].filter((c) => c !== d.card);
+      let before = null;
+      for (const c of cards) {
+        const r = c.getBoundingClientRect();
+        if (d.y < r.top + r.height / 2) { before = c; break; }
+      }
+      d.beforeId = before ? before.dataset.id : null;
+      const lr = list.getBoundingClientRect();
+      let top = 0;
+      if (before) top = before.getBoundingClientRect().top - lr.top - 5;
+      else if (cards.length) top = cards[cards.length - 1].getBoundingClientRect().bottom - lr.top + 1;
+      d.line.style.top = top + 'px';
+    }
+
+    function dragAutoScroll() {
+      const d = state.drag;
+      if (!d || !d.active) return;
+      const h = window.innerHeight;
+      let v = 0;
+      if (d.y < 150) v = -Math.ceil((150 - d.y) / 8);
+      else if (d.y > h - 110) v = Math.ceil((d.y - (h - 110)) / 8);
+      if (v) {
+        window.scrollBy(0, Math.max(-18, Math.min(18, v)));
+        updateDrag(d);
+      }
+      d.raf = requestAnimationFrame(dragAutoScroll);
+    }
+
+    function onDragMove(e) {
+      const d = state.drag;
+      if (!d || e.pointerId !== d.pointerId) return;
+      if (!d.active) {
+        if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 10) endDrag(false);
+        return;
+      }
+      d.y = e.clientY;
+      updateDrag(d);
+    }
+
+    function onDragEnd(e) {
+      const d = state.drag;
+      if (!d || e.pointerId !== d.pointerId) return;
+      endDrag(true);
+    }
+
+    function onDragCancel(e) {
+      const d = state.drag;
+      if (!d || e.pointerId !== d.pointerId) return;
+      endDrag(false);
+    }
+
+    function endDrag(commit) {
+      const d = state.drag;
+      if (!d) return;
+      const wasActive = d.active;
+      clearTimeout(d.timer);
+      cancelAnimationFrame(d.raf);
+      if (d.ghost) d.ghost.remove();
+      if (d.line) d.line.remove();
+      d.card.classList.remove('drag-source');
+      document.body.classList.remove('dragging');
+      document.removeEventListener('pointermove', onDragMove);
+      document.removeEventListener('pointerup', onDragEnd);
+      document.removeEventListener('pointercancel', onDragCancel);
+      state.drag = null;
+      const pending = state.renderPending;
+      state.renderPending = false;
+      if (wasActive && commit) {
+        reorderTask(d.id, d.beforeId);
+      } else if (pending) {
+        renderAll();
+      }
+    }
+
+    // =====================================================================
+    // CUSTOMERS DIRECTORY + ADD/EDIT + BULK CSV / PASTE IMPORT
+    // =====================================================================
+    window.openCustomerModal = function (custId = null, prefillName = '') {
+      const isEdit = Boolean(custId);
+      document.getElementById('modal-customer-title').textContent = isEdit ? 'Edit Customer' : 'New Customer';
+      document.getElementById('cust-new-actions').classList.toggle('hidden', isEdit);
+      document.getElementById('cust-edit-actions').classList.toggle('hidden', !isEdit);
+
+      if (isEdit) {
+        const c = state.customers.find((x) => x.id === custId);
+        if (!c) return;
+        document.getElementById('cust-id').value = c.id;
+        document.getElementById('cust-name').value = c.name || '';
+        document.getElementById('cust-phone').value = c.phone || '';
+        document.getElementById('cust-area').value = c.area || '';
+        document.getElementById('cust-address').value = c.address || '';
+        document.getElementById('cust-maps').value = c.mapsUrl || '';
+      } else {
+        document.getElementById('cust-id').value = '';
+        document.getElementById('cust-name').value = prefillName || '';
+        document.getElementById('cust-phone').value = '';
+        document.getElementById('cust-area').value = '';
+        document.getElementById('cust-address').value = '';
+        document.getElementById('cust-maps').value = '';
+      }
+      document.getElementById('modal-customer').classList.remove('hidden');
+    };
+
+    window.closeCustomerModal = function () {
+      document.getElementById('modal-customer').classList.add('hidden');
+      if (state.returnToList) {
+        state.returnToList = false;
+        openCustomersModal('list');
+      }
+    };
+
+    window.editFromList = function (id) {
+      state.returnToList = true;
+      document.getElementById('modal-customers').classList.add('hidden');
+      openCustomerModal(id);
+    };
+
+    window.deleteCustomerFromEdit = function () {
+      const id = document.getElementById('cust-id').value;
+      if (!id) return;
+      removeCustomer(id, () => closeCustomerModal());
+    };
+
+    window.saveCustomer = async function (dispatchType) {
+      const id = document.getElementById('cust-id').value;
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const area = document.getElementById('cust-area').value.trim();
+      const address = document.getElementById('cust-address').value.trim();
+      const mapsUrl = document.getElementById('cust-maps').value.trim();
+
+      if (!name) {
+        showToast('Customer name is required');
+        return;
+      }
+
+      const payload = { name, phone, area, address, mapsUrl, isSample: false };
+      let saved = null;
+
+      if (id) {
+        if (state.useFirebase && state.user) {
+          await setDoc(doc(colCustomers(), id), payload, { merge: true });
+        } else {
+          const i = state.customers.findIndex((c) => c.id === id);
+          if (i >= 0) state.customers[i] = { id, ...payload };
+          state.customers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        }
+        // keep stops already in today's queue in sync with the edited details
+        const taskFields = { customerName: name, phone, area, address, mapsUrl };
+        const linked = state.tasks.filter((t) => t.customerId === id);
+        linked.forEach((t) => Object.assign(t, taskFields));
+        if (state.useFirebase && state.user) {
+          await Promise.all(linked.map((t) => updateDoc(doc(colTasks(), t.id), taskFields)));
+        }
+        saveLocalState();
+        renderAll();
+        showToast('Customer updated');
+      } else {
+        if (state.useFirebase && state.user) {
+          const ref = await addDoc(colCustomers(), payload);
+          saved = { id: ref.id, ...payload };
+        } else {
+          saved = { id: 'c_' + Date.now(), ...payload };
+          state.customers.push(saved);
+          state.customers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+          saveLocalState();
+          renderAll();
+        }
+        if (dispatchType && saved) {
+          await addTask(saved, dispatchType, '');
+        } else {
+          showToast('Customer saved');
+        }
+      }
+      clearQuickSearch();
+      closeCustomerModal();
+    };
+
+    window.openCustomersModal = function (tab = 'list') {
+      document.getElementById('modal-customers').classList.remove('hidden');
+      switchCustomersModalTab(tab);
+      renderCustomersDirectory();
+    };
+
+    window.closeCustomersModal = () => document.getElementById('modal-customers').classList.add('hidden');
+
+    window.switchCustomersModalTab = function (tab) {
+      const isList = tab === 'list';
+      document.getElementById('cm-pane-list').classList.toggle('hidden', !isList);
+      document.getElementById('cm-pane-import').classList.toggle('hidden', isList);
+      document.getElementById('cm-tab-list').className = isList ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-brand-navy shadow-xs' : 'py-1.5 rounded-lg text-xs font-bold text-slate-500';
+      document.getElementById('cm-tab-import').className = !isList ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-brand-navy shadow-xs' : 'py-1.5 rounded-lg text-xs font-bold text-slate-500';
+    };
+
+    window.renderCustomersDirectory = function () {
+      const countEl = document.getElementById('cm-count');
+      if (countEl) countEl.textContent = state.customers.length;
+      const listEl = document.getElementById('cm-list-items');
+      if (!listEl) return;
+      const modalEl = document.getElementById('modal-customers');
+      if (modalEl && modalEl.classList.contains('hidden')) return;
+
+      const q = (document.getElementById('cm-search')?.value || '').trim().toLowerCase();
+      const filtered = state.customers.filter((c) => !q ||
+        (c.name || '').toLowerCase().includes(q) ||
+        (c.phone || '').toLowerCase().includes(q) ||
+        (c.area || '').toLowerCase().includes(q) ||
+        (c.address || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('btn-clear-sample')?.classList.toggle('hidden', !state.customers.some(c => c.isSample));
+
+      listEl.innerHTML = filtered.map((c) => `
+        <div class="p-2.5 rounded-xl border border-brand-border bg-brand-bg/40 space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-brand-navy truncate">${esc(c.name)}</p>
+              <p class="text-[11px] text-slate-600 truncate">${c.address ? '🏠 ' + esc(c.address) : '<span class="text-slate-400">No flat / wing</span>'}${c.area ? ' • ' + esc(c.area) : ''}</p>
+              <p class="text-[11px] text-slate-500 truncate">${c.phone ? '📞 ' + esc(c.phone) : '<span class="text-slate-400">No phone</span>'}</p>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="editFromList('${c.id}')" class="px-2 py-0.5 rounded bg-white border border-brand-border text-[10px] font-bold">Edit</button>
+              <button onclick="deleteCustomer('${c.id}')" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">Del</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button onclick="quickDispatch('${c.id}','PICK'); closeCustomersModal();" class="py-1 rounded bg-brand-teal text-white text-[10px] font-bold">+ Pick</button>
+            <button onclick="quickDispatch('${c.id}','DROP'); closeCustomersModal();" class="py-1 rounded bg-brand-orange text-white text-[10px] font-bold">+ Drop</button>
+            <button onclick="quickDispatch('${c.id}','BOTH'); closeCustomersModal();" class="py-1 rounded bg-brand-navy text-white text-[10px] font-bold">+ Both</button>
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500 text-center py-4">No customers found.</p>';
+    };
+
+    function removeCustomer(id, afterCb) {
+      openConfirm('Delete Customer?', 'Remove from saved directory?', async () => {
+        if (state.useFirebase && state.user) {
+          await deleteDoc(doc(colCustomers(), id));
+        } else {
+          state.customers = state.customers.filter((c) => c.id !== id);
+          saveLocalState();
+          renderAll();
+        }
+        showToast('Customer deleted');
+        if (afterCb) afterCb();
+      });
+    }
+
+    window.deleteCustomer = function (id) { removeCustomer(id); };
+
+    window.clearSampleCustomers = async function () {
+      const samples = state.customers.filter((c) => c.isSample);
+      if (state.useFirebase && state.user) {
+        await Promise.all(samples.map((c) => deleteDoc(doc(colCustomers(), c.id))));
+      }
+      state.customers = state.customers.filter((c) => !c.isSample);
+      saveLocalState();
+      renderAll();
+      showToast('Sample customers cleared');
+    };
+
+    // Proper Quoted-CSV Parser
+    // Columns: Customer Name | Flat No. + Wing | Society Address | Phone   (also supports old Name,Phone,Area,Address)
+    function parseDelimitedText(text) {
+      const lines = String(text).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter((l) => l.trim());
+      if (!lines.length) return [];
+
+      const delimiter = lines[0].includes('\t') ? '\t' : ',';
+      const parseLine = (line) => {
+        const out = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === delimiter && !inQ) {
+            out.push(cur.trim()); cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      };
+
+      const rows = lines.map(parseLine);
+      const first = rows[0].map((h) => h.toLowerCase());
+      const hasHeader = first.some((h) => h.includes('name') || h.includes('party') || h.includes('phone') || h.includes('mobile') || h.includes('address') || h.includes('society'));
+
+      let idxName = 0, idxPhone = 1, idxArea = 2, idxAddr = 3, idxMaps = -1;
+      let startRow = 0;
+
+      if (hasHeader) {
+        startRow = 1;
+        idxName = first.findIndex((h) => h.includes('name') || h.includes('party'));
+        idxPhone = first.findIndex((h) => h.includes('phone') || h.includes('mobile') || h.includes('contact'));
+        idxArea = first.findIndex((h) => h.includes('society') || h.includes('area'));
+        idxAddr = first.findIndex((h, i) => i !== idxArea && (h.includes('flat') || h.includes('wing') || h.includes('address') || h.includes('billing')));
+        idxMaps = first.findIndex((h) => h.includes('maps'));
+        if (idxName < 0) idxName = 0;
+      }
+
+      const cell = (r, i) => (i >= 0 ? (r[i] || '').trim() : '');
+      const parsed = [];
+      for (let i = startRow; i < rows.length; i++) {
+        const r = rows[i];
+        const name = cell(r, idxName);
+        if (!name) continue;
+        parsed.push({
+          name,
+          phone: cell(r, idxPhone),
+          area: cell(r, idxArea),
+          address: cell(r, idxAddr),
+          mapsUrl: cell(r, idxMaps),
+          isSample: false
+        });
+      }
+      return parsed;
+    }
+
+    window.handleCsvFileUpload = function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('paste-import-text').value = ev.target.result;
+        previewPasteImport();
+      };
+      reader.readAsText(file);
+    };
+
+    window.previewPasteImport = function () {
+      const txt = document.getElementById('paste-import-text').value;
+      state.pendingImportRows = parseDelimitedText(txt);
+      document.getElementById('import-preview-count').textContent = `${state.pendingImportRows.length} customers ready to import`;
+    };
+
+    // exact-duplicate check: same name+flat+society, or same name+phone
+    function isDuplicateCustomer(row, existing) {
+      const k = custKey(row);
+      const pk = phoneKey(row.phone);
+      const nk = normKey(row.name);
+      return existing.some((c) => custKey(c) === k || (pk && normKey(c.name) === nk && phoneKey(c.phone) === pk));
+    }
+
+    window.executeBulkImport = async function () {
+      if (!state.pendingImportRows.length) {
+        showToast('No valid rows to import');
+        return;
+      }
+      const existing = state.customers.filter((c) => !c.isSample);
+      let added = 0;
+
+      for (const row of state.pendingImportRows) {
+        if (isDuplicateCustomer(row, existing)) continue;
+        const rec = { ...row };
+        existing.push(rec);
+        if (state.useFirebase && state.user) {
+          await addDoc(colCustomers(), row);
+        } else {
+          state.customers.push({ id: 'imp_' + Date.now() + '_' + added, ...row });
+        }
+        added++;
+      }
+
+      if (!state.useFirebase) {
+        state.customers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        saveLocalState();
+        renderAll();
+      }
+      document.getElementById('paste-import-text').value = '';
+      state.pendingImportRows = [];
+      document.getElementById('import-preview-count').textContent = '0 ready to import';
+      showToast(`Imported ${added} new customers!`);
+      switchCustomersModalTab('list');
+    };
+
+    // =====================================================================
+    // BUILT-IN CUSTOMER LIST (from laundry_customers_split_address.csv)
+    // One-time automatic add for the owner; safe to re-run (skips duplicates)
+    // =====================================================================
+    async function maybeSeedCustomers() {
+      if (state.role !== 'owner' || state.seeding || state.fbPending) return;
+      if (state.fbConfigured && !state.useFirebase) return;
+      if (state.useFirebase && !state.customersSynced) return;
+      try { if (localStorage.getItem(LS_SEED)) return; } catch (e) { return; }
+
+      state.seeding = true;
+      try {
+        const real = state.customers.filter((c) => !c.isSample);
+        // If Firestore already has real customers synced, never auto-seed on fresh APK install
+        if (state.useFirebase && real.length > 0 && !state._manualSeedRequested) {
+          try { localStorage.setItem(LS_SEED, '1'); } catch (e) {}
+          return;
+        }
+        state._manualSeedRequested = false;
+
+        const toAdd = SEED_CUSTOMERS
+          .map((r, i) => ({
+            id: 'seed_' + String(i + 1).padStart(3, '0'),
+            name: r[0], address: r[1], area: r[2], phone: r[3], mapsUrl: '', isSample: false
+          }))
+          .filter((c) => !isDuplicateCustomer(c, real));
+
+        if (toAdd.length) {
+          if (state.useFirebase && state.user) {
+            await Promise.all(toAdd.map((c) => {
+              const { id, ...data } = c;
+              return setDoc(doc(colCustomers(), id), data);
+            }));
+          } else {
+            state.customers = [...real, ...toAdd].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            saveLocalState();
+            renderAll();
+          }
+          showToast(`${toAdd.length} customers added from your list`);
+        }
+        try { localStorage.setItem(LS_SEED, '1'); } catch (e) {}
+      } catch (e) {
+        console.error('Seed failed:', e);
+        showToast('Could not add customer list');
+      } finally {
+        state.seeding = false;
+      }
+    }
+
+    window.reimportBuiltInList = function () {
+      try { localStorage.removeItem(LS_SEED); } catch (e) {}
+      state._manualSeedRequested = true;
+      maybeSeedCustomers();
+    };
+
+    window.exportCustomers = function (fmt) {
+      let content = '', mime = '', ext = '';
+      if (fmt === 'json') {
+        content = JSON.stringify(state.customers, null, 2);
+        mime = 'application/json';
+        ext = 'json';
+      } else {
+        const header = 'Customer Name,Flat No. + Wing,Society Address,Phone,MapsUrl';
+        const rows = state.customers.map((c) =>
+          [c.name, c.address, c.area, c.phone, c.mapsUrl || ''].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(',')
+        );
+        content = [header, ...rows].join('\n');
+        mime = 'text/csv';
+        ext = 'csv';
+      }
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `laundrywala-customers.${ext}`;
+      a.click();
+    };
+
+    // =====================================================================
+    // QR MODALS (PAY QR & RATE 5★ QR) + IMAGE COMPRESSION & SYNC
+    // =====================================================================
+    window.openQrModal = function (type) {
+      state.activeQrType = type; // 'payment' | 'rating'
+      const isPay = type === 'payment';
+      document.getElementById('qr-modal-title').textContent = isPay
+        ? 'Scan to Pay • Pro Tracker'
+        : 'Rate Us 5★ • Pro Tracker';
+      document.getElementById('qr-empty-heading').textContent = isPay ? 'No Billing QR Photo Yet' : 'No Rating QR Photo Yet';
+      document.getElementById('qr-upload-btn-label').textContent = isPay ? 'Upload Billing QR Photo' : 'Upload Rating QR Photo';
+
+      const imgEl = document.getElementById('qr-modal-img');
+      const emptyEl = document.getElementById('qr-modal-empty');
+      imgEl.classList.add('hidden');
+      emptyEl.classList.add('hidden');
+
+      const savedDataUrl = isPay ? state.branding.paymentQr : state.branding.ratingQr;
+      const fallbackPath = isPay ? './payment-qr.png' : './rating-qr.png';
+
+      if (savedDataUrl) {
+        imgEl.src = savedDataUrl;
+        imgEl.classList.remove('hidden');
+      } else {
+        // Probe local file path fallback
+        imgEl.onload = () => { imgEl.classList.remove('hidden'); emptyEl.classList.add('hidden'); };
+        imgEl.onerror = () => { imgEl.classList.add('hidden'); emptyEl.classList.remove('hidden'); };
+        imgEl.src = fallbackPath;
+      }
+
+      document.getElementById('modal-qr').classList.remove('hidden');
+    };
+
+    window.closeQrModal = () => document.getElementById('modal-qr').classList.add('hidden');
+
+    function compressImageFile(file, maxWidth = 900, quality = 0.88) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.uploadBrandImage = async function (fieldKey, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, fieldKey === 'logoImg' ? 320 : 900, 0.88);
+        state.branding[fieldKey] = dataUrl;
+        if (fieldKey === 'logoImg') localStorage.setItem(LS_LOGO_OVERRIDE, '1');
+        saveLocalState();
+        if (state.useFirebase && state.user) {
+          await setDoc(docBranding(), { [fieldKey]: dataUrl }, { merge: true });
+        }
+        renderLogos();
+        updateBrandingStatusLabels();
+        showToast('Photo saved & synced!');
+        if (!document.getElementById('modal-qr').classList.contains('hidden')) {
+          openQrModal(state.activeQrType);
+        }
+      } catch (e) {
+        showToast('Could not process image');
+      }
+    };
+
+    window.handleQrQuickUpload = function (event) {
+      const key = state.activeQrType === 'payment' ? 'paymentQr' : 'ratingQr';
+      uploadBrandImage(key, event);
+    };
+
+    function updateBrandingStatusLabels() {
+      const p = document.getElementById('status-payqr');
+      const r = document.getElementById('status-rateqr');
+      const l = document.getElementById('status-logo');
+      if (p) p.textContent = state.branding.paymentQr ? 'Saved ✓' : 'Upload';
+      if (r) r.textContent = state.branding.ratingQr ? 'Saved ✓' : 'Upload';
+      if (l) l.textContent = (localStorage.getItem(LS_LOGO_OVERRIDE) === '1' && state.branding.logoImg) ? 'Custom ✓' : 'Default Icon';
+    }
+
+    // =====================================================================
+    // SETTINGS, NOTE MODAL, CONFIRM MODAL & TOAST
+    // =====================================================================
+    window.openSettingsModal = function () {
+      document.getElementById('set-owner-pin').value = state.settings.ownerPin || '1234';
+      document.getElementById('set-rider-pin').value = state.settings.riderPin || '0000';
+      document.getElementById('set-shop-address').value = state.settings.shopAddress || '';
+      document.getElementById('set-firebase-json').value = localStorage.getItem(LS_FB_CONFIG) || '';
+      updateBrandingStatusLabels();
+      document.getElementById('modal-settings').classList.remove('hidden');
+    };
+
+    window.closeSettingsModal = () => document.getElementById('modal-settings').classList.add('hidden');
+
+    window.saveSettings = async function () {
+      const ownerPin = document.getElementById('set-owner-pin').value.trim();
+      const riderPin = document.getElementById('set-rider-pin').value.trim();
+      const shopAddress = document.getElementById('set-shop-address').value.trim();
+      if (!/^\d{4}$/.test(ownerPin) || !/^\d{4}$/.test(riderPin)) {
+        showToast('PINs must be 4 digits');
+        return;
+      }
+      state.settings = { ownerPin, riderPin, shopAddress };
+      saveLocalState();
+      if (state.useFirebase && state.user) {
+        await setDoc(docSettings(), state.settings, { merge: true });
+      }
+      closeSettingsModal();
+      showToast('Settings saved');
+    };
+
+    window.saveCustomFirebaseConfig = function () {
+      const raw = document.getElementById('set-firebase-json').value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey) throw new Error('Missing apiKey');
+        localStorage.setItem(LS_FB_CONFIG, JSON.stringify(parsed));
+        showToast('Firebase config saved! Reloading...');
+        setTimeout(() => window.location.reload(), 600);
+      } catch (e) {
+        showToast('Invalid Firebase JSON config');
+      }
+    };
+
+    window.clearCustomFirebaseConfig = function () {
+      localStorage.removeItem(LS_FB_CONFIG);
+      document.getElementById('set-firebase-json').value = '';
+      showToast('Config reset. Reloading...');
+      setTimeout(() => window.location.reload(), 600);
+    };
+
+    window.openNoteModal = function (id) {
+      const t = state.tasks.find((x) => x.id === id);
+      if (!t) return;
+      document.getElementById('edit-note-id').value = id;
+      document.getElementById('edit-note-text').value = t.note || '';
+      document.getElementById('modal-note').classList.remove('hidden');
+    };
+
+    window.closeNoteModal = () => document.getElementById('modal-note').classList.add('hidden');
+
+    window.saveNoteModal = async function () {
+      const id = document.getElementById('edit-note-id').value;
+      const note = document.getElementById('edit-note-text').value.trim();
+      if (state.useFirebase && state.user) {
+        await updateDoc(doc(colTasks(), id), { note });
+      } else {
+        const t = state.tasks.find((x) => x.id === id);
+        if (t) t.note = note;
+        saveLocalState();
+        renderAll();
+      }
+      closeNoteModal();
+      showToast('Note updated');
+    };
+
+    function openConfirm(title, msg, cb) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      state.confirmCb = cb;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    window.resolveConfirm = function (ok) {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      if (ok && state.confirmCb) state.confirmCb();
+      state.confirmCb = null;
+    };
+
+    function showToast(msg, withUndo = false) {
+      clearTimeout(state.toastTimer);
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-undo').classList.toggle('hidden', !withUndo);
+      document.getElementById('toast-bar').classList.remove('hidden');
+      state.toastTimer = setTimeout(() => {
+        hideToast();
+        if (withUndo) state.lastDeletedTask = null;
+      }, 5000);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-bar').classList.add('hidden');
+    }
+
+    // =====================================================================
+    // BOOTSTRAP
+    // =====================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      renderLogos();
+      probeLocalLogo();
+      initDragReorder();
+
+      // Check persistent login session first!
+      const savedRole = localStorage.getItem(LS_ROLE);
+      const hashRole = window.location.hash.replace('#', '').toLowerCase();
+
+      if (savedRole === 'owner' || savedRole === 'rider') {
+        enterWorkspace(savedRole, false);
+      } else {
+        document.getElementById('view-login').classList.remove('hidden');
+        selectLoginRole(hashRole === 'rider' ? 'rider' : 'owner');
+      }
+
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
