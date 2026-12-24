@@ -407,6 +407,14 @@
            ULTRA-COMPACT LIVE QUEUE LIST (5-6 STOPS VISIBLE AT ONCE)
            ================================================================= -->
       <main id="queue-container" class="flex-1 px-2.5 py-2 space-y-1.5 pb-20">
+        <!-- Owner: Rider Cash / Payment Confirmations ("Mil Gaya") -->
+        <div id="owner-milgaya-box" class="hidden rounded-2xl border border-amber-300 bg-amber-50/90 p-2.5 space-y-1.5 shadow-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11.5px] font-bold text-amber-900">💰 Rider Collected — Confirm Mil Gaya</span>
+            <span id="owner-milgaya-total" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">₹0</span>
+          </div>
+          <div id="owner-milgaya-list" class="space-y-1.5"></div>
+        </div>
         <p id="drag-hint" class="hidden text-[10px] text-slate-400 text-center">☰ Hold a stop and drag it up / down to change order</p>
         <div id="tasks-list" class="space-y-1.5 relative"></div>
 
@@ -512,6 +520,7 @@
       <div id="cm-pane-list" class="flex-1 overflow-y-auto space-y-2">
         <div class="flex gap-1.5 sticky top-0 bg-white pb-1.5">
           <input id="cm-search" type="text" placeholder="Filter saved customers..." oninput="renderCustomersDirectory()" class="flex-1 px-2.5 py-1.5 rounded-lg border border-brand-border text-xs focus:outline-none focus:ring-1 focus:ring-brand-teal" />
+          <button onclick="refreshCustomersDelta(true)" title="Sync new customers from Billing" class="px-2 py-1.5 rounded-lg bg-brand-bg border border-brand-border text-brand-navy text-xs font-bold">↻</button>
           <button onclick="closeCustomersModal(); openCustomerModal();" class="px-2.5 py-1.5 rounded-lg bg-brand-teal text-white text-xs font-bold">+ Add</button>
         </div>
         <div id="cm-list-items" class="space-y-1.5"></div>
@@ -676,6 +685,38 @@
     </div>
   </div>
 
+  <!-- MODAL 6: RIDER / OWNER PAYMENT COLLECTION -->
+  <div id="modal-pay" onpointerdown="if(event.target===this)closePayModal()" class="hidden fixed inset-0 z-50 bg-brand-navy/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="pay-modal-title" class="text-sm font-bold text-brand-navy">Collect Payment</h3>
+        <button onclick="closePayModal()" class="p-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">✕</button>
+      </div>
+      <p id="pay-modal-cust" class="text-xs font-semibold text-slate-600 -mt-1"></p>
+      <input type="hidden" id="pay-task-id" />
+      <input type="hidden" id="pay-modal-action" value="collect" />
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Amount Collected (₹) *</label>
+        <input id="pay-amount-input" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 350" class="w-full px-3 py-2 rounded-xl border border-brand-border text-sm font-bold text-brand-navy" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Payment Mode</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="pay-mode-cash" onclick="selectPayMode('Cash')" class="py-2 rounded-xl text-xs font-bold pt-pill-btn is-active">💵 Cash</button>
+          <button type="button" id="pay-mode-upi" onclick="selectPayMode('UPI')" class="py-2 rounded-xl text-xs font-bold pt-pill-btn">📱 UPI</button>
+        </div>
+      </div>
+      <p id="pay-modal-hint" class="text-[10.5px] text-slate-500 leading-snug"></p>
+      <div class="space-y-1.5 pt-1">
+        <button id="pay-submit-btn" onclick="submitPayModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xs active:scale-95">✓ Mark Paid</button>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="pay-unpaid-btn" onclick="markTaskUnpaidFromModal()" class="hidden py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Mark Unpaid</button>
+          <button onclick="closePayModal()" class="col-span-2 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold" id="pay-cancel-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-brand-navy/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-2xl p-4 shadow-2xl">
       <h3 id="confirm-title" class="text-sm font-bold text-brand-navy">Confirm</h3>
@@ -699,7 +740,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, persistentSingleTabManager, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDoc, getDocs, query, where, writeBatch, serverTimestamp, Timestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =====================================================================
     // PRELOADED SAMPLE CUSTOMERS (Replace or add your own JSON here anytime)
@@ -895,7 +936,9 @@
 
     // LocalStorage Keys
     const LS_ROLE = 'plw_session_role';
-    const LS_CUSTOMERS = 'plw_customers_v1';
+    const LS_CUSTOMERS = 'plw_billing_parties_cache_v1';
+    const LS_CUST_SYNC_MS = 'plw_billing_parties_sync_ms';
+    const LS_META_SYNC_MS = 'plw_meta_sync_ms';
     const LS_TASKS = 'plw_tasks_v1';
     const LS_SETTINGS = 'plw_settings_v1';
     const LS_BRANDING = 'plw_branding_v1';
@@ -950,7 +993,10 @@
       fbConfigured: false,
       customersSynced: false,
       seeding: false,
-      returnToList: false
+      returnToList: false,
+      unsubTasks: null,
+      payModalMode: 'Cash',
+      settlingIds: new Set()
     };
 
     // Helpers
@@ -979,9 +1025,51 @@
       return diff === 1 ? 'YESTERDAY' : `${diff}d OLD`;
     }
 
-    // Maps use ONLY the society address (flat / wing is never sent to Google Maps)
+    // Maps use ONLY the society address (flat / wing is never sent to Google Maps).
+    // Falls back cleanly to billing_parties.address when area is not split separately.
+    function extractSocietyFromAddress(addr) {
+      const s = String(addr || '').trim();
+      if (!s) return '';
+      const idx = s.indexOf(',');
+      if (idx > 0 && idx < 18) {
+        const after = s.slice(idx + 1).trim();
+        if (after) return after;
+      }
+      return s;
+    }
+
+    function mapBillingPartyDoc(id, d) {
+      const data = d || {};
+      const name = String(data.name || '').trim();
+      const phone = String(data.phone || '').trim();
+      let area = String(data.area || data.society || '').trim();
+      let flat = String(data.flat || '').trim();
+      const rawAddr = String(data.address || '').trim();
+      if (!area && rawAddr) {
+        const idx = rawAddr.indexOf(',');
+        if (idx > 0 && idx < 18 && rawAddr.slice(idx + 1).trim()) {
+          if (!flat) flat = rawAddr.slice(0, idx).trim();
+          area = rawAddr.slice(idx + 1).trim();
+        } else {
+          area = rawAddr;
+        }
+      } else if (!flat && rawAddr && rawAddr.toLowerCase() !== area.toLowerCase()) {
+        flat = rawAddr;
+      }
+      return {
+        id,
+        name,
+        phone,
+        area,
+        address: flat,
+        mapsUrl: String(data.mapsUrl || '').trim(),
+        isSample: false
+      };
+    }
+
     function societyQuery(task) {
-      const raw = String(task.area || '').replace(/\bflat\s*(no\.?|number)\b/gi, '').replace(/[;|]+/g, ',').replace(/\s+/g, ' ').trim();
+      const srcArea = String(task.area || '').trim() || extractSocietyFromAddress(task.address);
+      const raw = srcArea.replace(/\bflat\s*(no\.?|number)\b/gi, '').replace(/[;|]+/g, ',').replace(/\s+/g, ' ').trim();
       const seen = new Set();
       const parts = [];
       raw.split(',').forEach((p) => {
@@ -1089,8 +1177,7 @@
 
       try {
         const app = initializeApp(fbConfig);
-        // Persistent IndexedDB offline cache (100 MB cap) so reopening the app
-        // serves unchanged customers & tasks from phone storage (0 extra reads).
+        // Persistent IndexedDB offline cache (100 MB cap) with single-tab fallback for Android WebView
         try {
           state.db = initializeFirestore(app, {
             localCache: persistentLocalCache({
@@ -1098,8 +1185,17 @@
               cacheSizeBytes: 100 * 1024 * 1024
             })
           });
-        } catch (cacheErr) {
-          state.db = getFirestore(app);
+        } catch (multiErr) {
+          try {
+            state.db = initializeFirestore(app, {
+              localCache: persistentLocalCache({
+                tabManager: persistentSingleTabManager(),
+                cacheSizeBytes: 100 * 1024 * 1024
+              })
+            });
+          } catch (singleErr) {
+            state.db = getFirestore(app);
+          }
         }
         state.auth = getAuth(app);
 
@@ -1123,62 +1219,104 @@
       }
     }
 
-    // RULE 1: Strict public data paths
-    const colCustomers = () => collection(state.db, 'artifacts', state.appId, 'public', 'data', 'customers');
+    // Unified Single Customer Collection (shared with ProLaundrywala Billing app!)
+    const colCustomers = () => collection(state.db, 'billing_parties');
+    const colBillingTxns = () => collection(state.db, 'billing_txns');
     const colTasks = () => collection(state.db, 'artifacts', state.appId, 'public', 'data', 'tasks');
     const docSettings = () => doc(state.db, 'artifacts', state.appId, 'public', 'data', 'settings', 'config');
     const docBranding = () => doc(state.db, 'artifacts', state.appId, 'public', 'data', 'branding', 'assets');
 
-    function subscribeFirestore() {
-      if (!state.user) return;
-
-      onSnapshot(docSettings(), (snap) => {
-        if (snap.exists()) {
-          const data = snap.data() || {};
+    // Fetch settings & branding ONCE per 24h (no persistent onSnapshot listeners!)
+    async function fetchMetaOnceIfStale(force = false) {
+      if (!state.useFirebase || !state.user) return;
+      const lastMs = Number(localStorage.getItem(LS_META_SYNC_MS) || '0');
+      if (!force && lastMs > 0 && (Date.now() - lastMs) < 24 * 60 * 60 * 1000) return;
+      try {
+        const [sSnap, bSnap] = await Promise.all([getDoc(docSettings()), getDoc(docBranding())]);
+        if (sSnap.exists()) {
+          const data = sSnap.data() || {};
           state.settings = {
             ...state.settings,
             ...data,
             ownerPin: normalizePin(data.ownerPin, state.settings.ownerPin || DEFAULT_OWNER_PIN),
             riderPin: normalizePin(data.riderPin, state.settings.riderPin || DEFAULT_RIDER_PIN)
           };
-          saveLocalState();
-          renderAll();
         }
-      }, (err) => console.error('Settings sync err:', err));
-
-      onSnapshot(docBranding(), (snap) => {
-        if (snap.exists()) {
-          state.branding = { ...state.branding, ...snap.data() };
-          saveLocalState();
+        if (bSnap.exists()) {
+          state.branding = { ...state.branding, ...bSnap.data() };
           renderLogos();
           updateBrandingStatusLabels();
         }
-      }, (err) => console.error('Branding sync err:', err));
-
-      // RULE 2: Simple collection queries, sort in JS
-      onSnapshot(colCustomers(), (snap) => {
-        state.customersSynced = true;
-        if (snap.empty && state.customers.length > 0 && state.customers.every(c => c.isSample)) {
-          // Keep preloaded samples locally until user adds/imports real data
-          renderAll();
-          maybeSeedCustomers();
-          return;
-        }
-        state.customers = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        try { localStorage.setItem(LS_META_SYNC_MS, String(Date.now())); } catch (e) {}
         saveLocalState();
         renderAll();
-        maybeSeedCustomers();
-      }, (err) => console.error('Customers sync err:', err));
+      } catch (err) {
+        console.error('Meta fetch err:', err);
+      }
+    }
 
-      onSnapshot(colTasks(), (snap) => {
+    // Owner-only Incremental Delta Sync on billing_parties (Rider = 0 customer reads!)
+    // First run loads once & caches locally; subsequent opens ONLY read docs updated since last sync!
+    window.refreshCustomersDelta = async function (manual = false, forceFull = false) {
+      if (!state.useFirebase || !state.user) return;
+      if (state.role !== 'owner') return;
+      const lastMs = forceFull ? 0 : Number(localStorage.getItem(LS_CUST_SYNC_MS) || '0');
+      const hasCachedReal = state.customers.length > 0 && !state.customers.every(c => c.isSample);
+      try {
+        let addedOrUpdated = 0;
+        if (lastMs > 0 && hasCachedReal) {
+          const sinceTs = Timestamp.fromMillis(Math.max(0, lastMs - 60000));
+          const snap = await getDocs(query(colCustomers(), where('updatedAt', '>', sinceTs)));
+          if (!snap.empty) {
+            const byId = new Map(state.customers.map(c => [c.id, c]));
+            snap.docs.forEach(d => {
+              byId.set(d.id, mapBillingPartyDoc(d.id, d.data()));
+              addedOrUpdated++;
+            });
+            state.customers = Array.from(byId.values()).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+          }
+        } else {
+          const snap = await getDocs(colCustomers());
+          state.customers = snap.docs
+            .map(d => mapBillingPartyDoc(d.id, d.data()))
+            .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+          addedOrUpdated = state.customers.length;
+        }
+        state.customersSynced = true;
+        try { localStorage.setItem(LS_CUST_SYNC_MS, String(Date.now())); } catch (e) {}
+        saveLocalState();
+        renderAll();
+        if (manual) {
+          showToast(addedOrUpdated ? `Synced ${addedOrUpdated} customer update(s)` : 'Customers up to date (0 changes)');
+        }
+      } catch (err) {
+        console.error('Customers delta sync err:', err);
+        if (manual) showToast('Could not sync customers');
+      }
+    };
+
+    // SINGLE LIVE LISTENER ARCHITECTURE:
+    // Only colTasks() (active stops, ~5-30 docs) uses onSnapshot!
+    function subscribeFirestore() {
+      if (!state.user) return;
+
+      fetchMetaOnceIfStale(false);
+
+      if (state.unsubTasks) {
+        try { state.unsubTasks(); } catch (e) {}
+      }
+      state.unsubTasks = onSnapshot(colTasks(), (snap) => {
         state.tasks = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (a.orderIndex ?? 9999) - (b.orderIndex ?? 9999));
         saveLocalState();
         renderAll();
       }, (err) => console.error('Tasks sync err:', err));
+
+      // Owner gets incremental delta sync on billing_parties; Rider skips it completely (0 reads)
+      if (state.role === 'owner') {
+        refreshCustomersDelta(false);
+      }
     }
 
     function setSyncStatus(isLive, text) {
@@ -1340,7 +1478,9 @@
       document.getElementById('rider-bottom-bar').classList.toggle('hidden', isOwner);
 
       renderAll();
-      maybeSeedCustomers();
+      if (isOwner && state.useFirebase && state.user) {
+        refreshCustomersDelta(false);
+      }
     }
 
     window.confirmLogout = function () {
@@ -1364,7 +1504,34 @@
 
     function renderAll() {
       if (state.drag && state.drag.active) { state.renderPending = true; return; }
-      const all = state.tasks;
+      const isOwnerRole = state.role === 'owner';
+      // Active queue hides stops already marked Done by Rider (even if awaiting Owner Mil Gaya)
+      const all = state.tasks.filter(t => !t.done);
+      // Owner "Mil Gaya" box shows Rider-collected payments awaiting Owner confirmation
+      const pendingMilGaya = state.tasks.filter(t => t.paid && Number(t.collectedAmount || 0) > 0 && t.paymentStatus === 'RIDER_COLLECTED');
+      const mgBox = document.getElementById('owner-milgaya-box');
+      const mgList = document.getElementById('owner-milgaya-list');
+      const mgTotEl = document.getElementById('owner-milgaya-total');
+      if (mgBox && mgList && mgTotEl) {
+        if (isOwnerRole && pendingMilGaya.length > 0) {
+          const sumAmt = Math.round(pendingMilGaya.reduce((s, x) => s + Number(x.collectedAmount || 0), 0) * 100) / 100;
+          mgTotEl.textContent = `₹${sumAmt.toLocaleString('en-IN')}`;
+          mgBox.classList.remove('hidden');
+          mgList.innerHTML = pendingMilGaya.map(t => `
+            <div class="bg-white rounded-xl border border-amber-200 px-2.5 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-brand-navy truncate">${esc(t.customerName)}</p>
+                <p class="text-[10.5px] text-amber-800 font-semibold">₹${Number(t.collectedAmount || 0)} • ${esc(t.paymentMode || 'Cash')}${t.done ? ' • Stop Done' : ' • Active Stop'}</p>
+              </div>
+              <button onclick="openMilGayaModal('${t.id}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow-xs active:scale-95">✓ Mil Gaya</button>
+            </div>
+          `).join('');
+        } else {
+          mgBox.classList.add('hidden');
+          mgList.innerHTML = '';
+        }
+      }
+
       const pickCount = all.filter(t => t.type === 'PICK' || t.type === 'BOTH').length;
       const dropCount = all.filter(t => t.type === 'DROP' || t.type === 'BOTH').length;
 
@@ -1425,9 +1592,20 @@
           const tel = cleanPhone(t.phone);
           const mapHref = buildStopMapUrl(t);
           const addrLine = [t.address, t.area].filter(Boolean).join(' • ');
-          const paidPill = t.paid
-            ? `<button onclick="togglePaid('${t.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10.5px] font-bold active:scale-95">✓ Paid</button>`
-            : `<button onclick="togglePaid('${t.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-300 text-[10.5px] font-bold active:scale-95">₹ Unpaid</button>`;
+          const colAmt = Number(t.collectedAmount || 0);
+          const pMode = t.paymentMode || 'Cash';
+          let paidPill = '';
+          if (t.paid && t.paymentStatus === 'SETTLED') {
+            paidPill = `<span class="shrink-0 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10.5px] font-bold">✓ Settled${colAmt > 0 ? ' ₹' + colAmt : ''}</span>`;
+          } else if (t.paid && t.paymentStatus === 'RIDER_COLLECTED') {
+            paidPill = isOwner
+              ? `<button onclick="openMilGayaModal('${t.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10.5px] font-bold active:scale-95">✓ Mil Gaya ₹${colAmt}</button>`
+              : `<button onclick="togglePaid('${t.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10.5px] font-bold active:scale-95">✓ Paid ₹${colAmt} (${esc(pMode)})</button>`;
+          } else if (t.paid) {
+            paidPill = `<button onclick="togglePaid('${t.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10.5px] font-bold active:scale-95">✓ Paid</button>`;
+          } else {
+            paidPill = `<button onclick="togglePaid('${t.id}')" class="shrink-0 px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-300 text-[10.5px] font-bold active:scale-95">₹ Unpaid</button>`;
+          }
 
           const accentCls = t.type === 'PICK' ? 'accent-pick' : (t.type === 'DROP' ? 'accent-drop' : 'accent-both');
           return `
@@ -1574,11 +1752,35 @@
       showToast(`Added ${type === 'BOTH' ? 'Pick+Drop' : type} for ${customer.name}`);
     }
 
+    const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+    function extractAmountFromNote(note) {
+      const s = String(note || '');
+      let m = s.match(/(?:₹|rs\.?|bill|amt|amount)\s*[:=-]?\s*(\d+(?:\.\d{1,2})?)/i);
+      if (m) return m[1];
+      m = s.match(/\b(\d{2,5})\b/);
+      return m ? m[1] : '';
+    }
+
     window.markTaskDone = async function (taskId) {
       const t = state.tasks.find((x) => x.id === taskId);
       if (!t) return;
-      state.lastDeletedTask = { ...t };
 
+      // If Rider collected money and Owner hasn't confirmed "Mil Gaya" yet,
+      // keep the record for Owner's Mil Gaya box instead of deleting it!
+      if (t.paid && Number(t.collectedAmount || 0) > 0 && t.paymentStatus === 'RIDER_COLLECTED') {
+        t.done = true;
+        t.doneAt = Date.now();
+        saveLocalState();
+        renderAll();
+        if (state.useFirebase && state.user) {
+          await updateDoc(doc(colTasks(), taskId), { done: true, doneAt: Date.now() });
+        }
+        showToast(`Done: ${t.customerName} (₹${t.collectedAmount} sent to Owner for Mil Gaya)`);
+        return;
+      }
+
+      state.lastDeletedTask = { ...t };
       if (state.useFirebase && state.user) {
         await deleteDoc(doc(colTasks(), taskId));
       } else {
@@ -1589,27 +1791,275 @@
       showToast(`Done: ${t.customerName}`, true);
     };
 
-    window.togglePaid = async function (taskId) {
+    window.selectPayMode = function (mode) {
+      state.payModalMode = mode === 'UPI' ? 'UPI' : 'Cash';
+      document.getElementById('pay-mode-cash').className = state.payModalMode === 'Cash'
+        ? 'py-2 rounded-xl text-xs font-bold pt-pill-btn is-active'
+        : 'py-2 rounded-xl text-xs font-bold pt-pill-btn';
+      document.getElementById('pay-mode-upi').className = state.payModalMode === 'UPI'
+        ? 'py-2 rounded-xl text-xs font-bold pt-pill-btn is-active'
+        : 'py-2 rounded-xl text-xs font-bold pt-pill-btn';
+    };
+
+    window.closePayModal = () => document.getElementById('modal-pay').classList.add('hidden');
+
+    window.togglePaid = function (taskId) {
       const t = state.tasks.find((x) => x.id === taskId);
       if (!t) return;
-      const paid = !t.paid;
-      t.paid = paid;
+      if (t.paymentStatus === 'SETTLED') {
+        showToast('Already settled in ProLaundrywala Billing');
+        return;
+      }
+      document.getElementById('pay-task-id').value = taskId;
+      document.getElementById('pay-modal-action').value = 'collect';
+      document.getElementById('pay-modal-title').textContent = 'Collect Payment';
+      document.getElementById('pay-modal-cust').textContent = t.customerName || '';
+      const prefill = Number(t.collectedAmount || 0) > 0 ? String(t.collectedAmount) : extractAmountFromNote(t.note);
+      document.getElementById('pay-amount-input').value = prefill;
+      selectPayMode(t.paymentMode || 'Cash');
+      document.getElementById('pay-modal-hint').textContent = state.role === 'owner'
+        ? 'Marks paid as collected; tap Mil Gaya to post Payment-In to ProLaundrywala Billing.'
+        : 'Enter amount collected from customer. Owner will confirm "Mil Gaya" to update Billing.';
+      document.getElementById('pay-submit-btn').textContent = '✓ Save Payment';
+      const unpaidBtn = document.getElementById('pay-unpaid-btn');
+      const cancelBtn = document.getElementById('pay-cancel-btn');
+      if (t.paid) {
+        unpaidBtn.classList.remove('hidden');
+        cancelBtn.classList.remove('col-span-2');
+      } else {
+        unpaidBtn.classList.add('hidden');
+        cancelBtn.classList.add('col-span-2');
+      }
+      document.getElementById('modal-pay').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pay-amount-input').focus(), 80);
+    };
+
+    window.openMilGayaModal = function (taskId) {
+      if (state.role !== 'owner') return;
+      const t = state.tasks.find((x) => x.id === taskId);
+      if (!t) return;
+      document.getElementById('pay-task-id').value = taskId;
+      document.getElementById('pay-modal-action').value = 'milgaya';
+      document.getElementById('pay-modal-title').textContent = 'Confirm Mil Gaya ✓';
+      document.getElementById('pay-modal-cust').textContent = `${t.customerName || ''} • Rider collected`;
+      document.getElementById('pay-amount-input').value = Number(t.collectedAmount || 0) > 0 ? String(t.collectedAmount) : '';
+      selectPayMode(t.paymentMode || 'Cash');
+      document.getElementById('pay-modal-hint').textContent = 'Auto-records Payment-In in ProLaundrywala & marks the exact-amount (or latest) unpaid bill Paid.';
+      document.getElementById('pay-submit-btn').textContent = '✓ Confirm Mil Gaya & Sync Billing';
+      document.getElementById('pay-unpaid-btn').classList.remove('hidden');
+      document.getElementById('pay-cancel-btn').classList.remove('col-span-2');
+      document.getElementById('modal-pay').classList.remove('hidden');
+    };
+
+    window.markTaskUnpaidFromModal = async function () {
+      const taskId = document.getElementById('pay-task-id').value;
+      const t = state.tasks.find((x) => x.id === taskId);
+      if (!t) return;
+      const patch = { paid: false, collectedAmount: 0, paymentStatus: '', paymentMode: '', done: false };
+      Object.assign(t, patch);
       saveLocalState();
       renderAll();
+      closePayModal();
+      if (state.useFirebase && state.user) {
+        try { await updateDoc(doc(colTasks(), taskId), patch); } catch (e) {}
+      }
+      showToast(`Marked Unpaid: ${t.customerName}`);
+    };
+
+    window.submitPayModal = async function () {
+      const taskId = document.getElementById('pay-task-id').value;
+      const action = document.getElementById('pay-modal-action').value;
+      const amt = round2(document.getElementById('pay-amount-input').value);
+      const mode = state.payModalMode || 'Cash';
+      if (!(amt > 0)) {
+        showToast('Enter a valid amount (₹)');
+        return;
+      }
+      const t = state.tasks.find((x) => x.id === taskId);
+      if (!t) return;
+
+      if (action === 'milgaya') {
+        await executeMilGayaBillingSync(t, amt, mode);
+        return;
+      }
+
+      const patch = {
+        paid: true,
+        collectedAmount: amt,
+        paymentMode: mode,
+        paymentStatus: 'RIDER_COLLECTED',
+        collectedAt: Date.now(),
+        collectedBy: state.role === 'owner' ? 'Owner' : 'Rider'
+      };
+      Object.assign(t, patch);
+      saveLocalState();
+      renderAll();
+      closePayModal();
       if (state.useFirebase && state.user) {
         try {
-          await updateDoc(doc(colTasks(), taskId), { paid });
+          await updateDoc(doc(colTasks(), taskId), patch);
         } catch (e) {
-          const again = state.tasks.find((x) => x.id === taskId);
-          if (again) again.paid = !paid;
-          saveLocalState();
-          renderAll();
-          showToast('Could not update payment');
+          showToast('Could not sync payment');
           return;
         }
       }
-      showToast(paid ? `Paid ✓ ${t.customerName}` : `Unpaid: ${t.customerName}`);
+      showToast(`Paid ₹${amt} (${mode}) — ${t.customerName}`);
     };
+
+    async function executeMilGayaBillingSync(t, amount, mode) {
+      if (state.settlingIds.has(t.id)) return;
+      if (!state.useFirebase || !state.user) {
+        showToast('Internet connection required to sync Billing');
+        return;
+      }
+      const btn = document.getElementById('pay-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Syncing Billing...';
+      state.settlingIds.add(t.id);
+
+      try {
+        // 1. Resolve matching billing_parties customer ID
+        let partyId = '';
+        let partyName = String(t.customerName || 'CUSTOMER').toUpperCase();
+        const cid = String(t.customerId || '');
+        const byId = cid && !cid.startsWith('sample_') && !cid.startsWith('c_')
+          ? state.customers.find(c => c.id === cid)
+          : null;
+        if (byId) {
+          partyId = byId.id;
+          partyName = String(byId.name || partyName).toUpperCase();
+        } else {
+          const pk = phoneKey(t.phone);
+          const nk = normKey(t.customerName);
+          const match = state.customers.find(c =>
+            (pk && phoneKey(c.phone) === pk) || (nk && normKey(c.name) === nk)
+          );
+          if (match) {
+            partyId = match.id;
+            partyName = String(match.name || partyName).toUpperCase();
+          } else if (cid && !cid.startsWith('sample_') && !cid.startsWith('c_')) {
+            partyId = cid;
+          }
+        }
+
+        // 2. Query ONLY this customer's bills in billing_txns (single-field query, minimal reads!)
+        let unpaidBills = [];
+        if (partyId) {
+          const snap = await getDocs(query(colBillingTxns(), where('partyId', '==', partyId)));
+          unpaidBills = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .filter(b => b.type !== 'PAYMENT' && round2((Number(b.total) || 0) - (Number(b.paid) || 0)) > 0.01);
+        }
+
+        // Sort newest-first (date desc -> createdAt desc -> tokenNo desc)
+        const getMs = (b) => {
+          if (b.createdAt && typeof b.createdAt.toMillis === 'function') return b.createdAt.toMillis();
+          if (b.createdAt && typeof b.createdAt.seconds === 'number') return b.createdAt.seconds * 1000;
+          return Number(b.localCreatedMs || 0);
+        };
+        const getTok = (b) => {
+          const m = String(b.tokenNo || '').match(/(\d+)$/);
+          return m ? (parseInt(m[1], 10) || 0) : 0;
+        };
+        unpaidBills.sort((a, b) => {
+          const da = String(a.date || '');
+          const db = String(b.date || '');
+          if (da !== db) return db.localeCompare(da);
+          const md = getMs(b) - getMs(a);
+          if (md !== 0) return md;
+          return getTok(b) - getTok(a);
+        });
+
+        // 3. Pick exact-amount unpaid bill first, else latest unpaid bill
+        let targetBill = unpaidBills.find(b => {
+          const due = round2((Number(b.total) || 0) - (Number(b.paid) || 0));
+          return Math.abs(due - amount) <= 0.01;
+        }) || unpaidBills[0] || null;
+
+        const batch = writeBatch(state.db);
+        let linkedBills = [];
+        let linkedAmount = 0;
+        let unlinkedAmount = amount;
+        let billMsg = '';
+
+        if (targetBill) {
+          const bTotal = round2(Number(targetBill.total) || 0);
+          const bPaid = round2(Number(targetBill.paid) || 0);
+          const bDue = round2(bTotal - bPaid);
+          const apply = round2(Math.min(bDue, amount));
+          const newPaid = round2(bPaid + apply);
+          const newBal = round2(bTotal - newPaid);
+          const newStatus = newPaid >= bTotal - 0.01 ? 'PAID' : (newPaid <= 0.01 ? 'UNPAID' : 'PARTIAL');
+
+          let expireAt = null;
+          if (newStatus === 'PAID' && Math.abs(newBal) <= 0.01) {
+            const exp = new Date();
+            exp.setMonth(exp.getMonth() + 18);
+            expireAt = Timestamp.fromDate(exp);
+          }
+
+          batch.update(doc(colBillingTxns(), targetBill.id), {
+            paid: newPaid,
+            balance: newBal,
+            status: newStatus,
+            paymentMode: mode,
+            expireAt,
+            updatedBy: 'Pro Tracker',
+            updatedAt: serverTimestamp()
+          });
+
+          const tokStr = String(targetBill.tokenNo || '').toUpperCase();
+          linkedBills = [{ txnId: targetBill.id, tokenNo: tokStr, applied: apply }];
+          linkedAmount = apply;
+          unlinkedAmount = round2(amount - apply);
+          billMsg = tokStr ? ` • Token ${tokStr} ${newStatus}` : ` • Bill ${newStatus}`;
+        }
+
+        // 4. Create matching PAYMENT entry in ProLaundrywala's billing_txns
+        const payRef = doc(colBillingTxns());
+        batch.set(payRef, {
+          type: 'PAYMENT',
+          partyId,
+          partyName,
+          amount,
+          linkedAmount,
+          unlinkedAmount,
+          linkedBills,
+          date: getTodayStr(),
+          paymentMode: mode,
+          note: 'RIDER COLLECTION (PRO TRACKER)' + (t.note ? ' • ' + String(t.note).toUpperCase() : ''),
+          status: 'PAID',
+          expireAt: null,
+          createdBy: 'Owner (Pro Tracker)',
+          createdAt: serverTimestamp()
+        });
+
+        // 5. Clear or settle the Pro Tracker task
+        if (t.done) {
+          batch.delete(doc(colTasks(), t.id));
+        } else {
+          batch.update(doc(colTasks(), t.id), {
+            paid: true,
+            collectedAmount: amount,
+            paymentMode: mode,
+            paymentStatus: 'SETTLED',
+            settledAt: Date.now(),
+            billingPaymentId: payRef.id
+          });
+        }
+
+        await batch.commit();
+        closePayModal();
+        showToast(`Mil Gaya! ₹${amount} (${mode})${billMsg || ' → Payment-In saved'}`);
+      } catch (err) {
+        console.error('Mil Gaya sync err:', err);
+        showToast('Billing sync failed — check internet / rules');
+      } finally {
+        state.settlingIds.delete(t.id);
+        btn.disabled = false;
+        btn.textContent = '✓ Confirm Mil Gaya & Sync Billing';
+      }
+    }
 
     window.undoLastDone = async function () {
       if (!state.lastDeletedTask) return;
@@ -1887,19 +2337,32 @@
         return;
       }
 
-      const payload = { name, phone, area, address, mapsUrl, isSample: false };
+      const nameUp = name.toUpperCase();
+      const flatUp = address.toUpperCase();
+      const areaUp = area.toUpperCase();
+      const combinedAddr = [flatUp, areaUp].filter(Boolean).join(', ');
+      const localObj = { name: nameUp, phone, area: areaUp, address: flatUp, mapsUrl, isSample: false };
+      const fbPayload = {
+        name: nameUp,
+        phone,
+        flat: flatUp,
+        area: areaUp,
+        address: combinedAddr,
+        mapsUrl,
+        updatedAt: serverTimestamp()
+      };
       let saved = null;
 
       if (id) {
         if (state.useFirebase && state.user) {
-          await setDoc(doc(colCustomers(), id), payload, { merge: true });
-        } else {
-          const i = state.customers.findIndex((c) => c.id === id);
-          if (i >= 0) state.customers[i] = { id, ...payload };
-          state.customers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+          await setDoc(doc(colCustomers(), id), fbPayload, { merge: true });
         }
+        const i = state.customers.findIndex((c) => c.id === id);
+        if (i >= 0) state.customers[i] = { id, ...localObj };
+        else state.customers.push({ id, ...localObj });
+        state.customers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         // keep stops already in today's queue in sync with the edited details
-        const taskFields = { customerName: name, phone, area, address, mapsUrl };
+        const taskFields = { customerName: nameUp, phone, area: areaUp, address: flatUp, mapsUrl };
         const linked = state.tasks.filter((t) => t.customerId === id);
         linked.forEach((t) => Object.assign(t, taskFields));
         if (state.useFirebase && state.user) {
@@ -1907,22 +2370,28 @@
         }
         saveLocalState();
         renderAll();
-        showToast('Customer updated');
+        showToast('Customer updated (Billing synced)');
       } else {
         if (state.useFirebase && state.user) {
-          const ref = await addDoc(colCustomers(), payload);
-          saved = { id: ref.id, ...payload };
+          const ref = await addDoc(colCustomers(), {
+            ...fbPayload,
+            openingBalance: 0,
+            notes: '',
+            source: 'PRO_TRACKER',
+            createdAt: serverTimestamp()
+          });
+          saved = { id: ref.id, ...localObj };
         } else {
-          saved = { id: 'c_' + Date.now(), ...payload };
-          state.customers.push(saved);
-          state.customers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-          saveLocalState();
-          renderAll();
+          saved = { id: 'c_' + Date.now(), ...localObj };
         }
+        state.customers.push(saved);
+        state.customers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        saveLocalState();
+        renderAll();
         if (dispatchType && saved) {
           await addTask(saved, dispatchType, '');
         } else {
-          showToast('Customer saved');
+          showToast('Customer saved (Billing synced)');
         }
       }
       clearQuickSearch();
@@ -1989,11 +2458,10 @@
       openConfirm('Delete Customer?', 'Remove from saved directory?', async () => {
         if (state.useFirebase && state.user) {
           await deleteDoc(doc(colCustomers(), id));
-        } else {
-          state.customers = state.customers.filter((c) => c.id !== id);
-          saveLocalState();
-          renderAll();
         }
+        state.customers = state.customers.filter((c) => c.id !== id);
+        saveLocalState();
+        renderAll();
         showToast('Customer deleted');
         if (afterCb) afterCb();
       });
@@ -2134,6 +2602,8 @@
     // One-time automatic add for the owner; safe to re-run (skips duplicates)
     // =====================================================================
     async function maybeSeedCustomers() {
+      // Auto-seeding disabled when connected to shared billing_parties (only runs on manual Re-add)
+      if (!state._manualSeedRequested) return;
       if (state.role !== 'owner' || state.seeding || state.fbPending) return;
       if (state.fbConfigured && !state.useFirebase) return;
       if (state.useFirebase && !state.customersSynced) return;
@@ -2327,6 +2797,7 @@
       saveLocalState();
       if (state.useFirebase && state.user) {
         await setDoc(docSettings(), state.settings, { merge: true });
+        try { localStorage.setItem(LS_META_SYNC_MS, String(Date.now())); } catch (e) {}
       }
       closeSettingsModal();
       showToast('Settings saved');
