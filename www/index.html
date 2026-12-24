@@ -17,6 +17,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Leaflet CSS & JS (Free OpenStreetMap for Live Rider Map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -341,6 +345,9 @@
           <button id="hdr-btn-rateqr" onclick="openQrModal('rating')" title="Rate 5★ QR" class="hidden px-2 py-1.5 rounded-lg bg-amber-100 border border-amber-200 text-amber-800 hover:opacity-90 text-[10px] font-bold flex items-center gap-0.5">
             <span>5★</span>
           </button>
+          <button id="hdr-btn-gps" onclick="openRiderGpsModal()" title="Live Rider GPS" class="hidden px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold flex items-center gap-0.5 active:scale-95">
+            <span>📍 GPS</span>
+          </button>
           <button id="hdr-btn-customers" onclick="openCustomersModal('list')" title="Customers & Import" class="hidden p-1.5 rounded-lg pt-icon-btn">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -426,9 +433,16 @@
       </main>
 
       <!-- =================================================================
-           RIDER STICKY BOTTOM BAR (PAY QR & RATE 5★ QR)
+           RIDER STICKY BOTTOM BAR (GPS STATUS + PAY QR & RATE 5★ QR)
            ================================================================= -->
-      <div id="rider-bottom-bar" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white border-t border-brand-border px-2.5 py-2.5 z-30 shadow-lg grid grid-cols-2 gap-2.5">
+      <div id="rider-bottom-bar" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white border-t border-brand-border px-2.5 pt-1.5 pb-2.5 z-30 shadow-lg space-y-1.5">
+        <div class="flex items-center justify-between text-[10.5px] px-1">
+          <button onclick="changeRiderName()" class="font-bold text-brand-navy inline-flex items-center gap-1">
+            <span>🛵</span><span id="rider-name-label">Rider 1</span><span class="text-slate-400 font-normal">(tap to rename)</span>
+          </button>
+          <span id="rider-gps-status" class="font-semibold text-slate-500">📍 GPS: Starting...</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
         <button onclick="openQrModal('payment')" class="py-2.5 px-3 rounded-xl pt-teal-btn text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
@@ -439,6 +453,7 @@
           <span class="text-brand-gold text-sm leading-none">★</span>
           <span>Rate 5★ QR</span>
         </button>
+        </div>
       </div>
     </section>
   </div>
@@ -627,7 +642,11 @@
           <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Shop Address (Optional return stop)</label>
           <input id="set-shop-address" type="text" placeholder="Charholi Budruk, Pimpri-Chinchwad" class="w-full px-3 py-1.5 rounded-lg border border-brand-border text-xs" />
         </div>
-        <button onclick="saveSettings()" class="w-full py-2 rounded-lg bg-brand-teal text-white text-xs font-bold">Save PINs &amp; Address</button>
+        <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-brand-bg border border-brand-border cursor-pointer">
+          <span class="text-[11px] font-semibold text-brand-navy">Auto-mark stop Done when Rider marks Paid</span>
+          <input id="set-auto-done-paid" type="checkbox" checked class="w-4 h-4 accent-[#0097A7]" />
+        </label>
+        <button onclick="saveSettings()" class="w-full py-2 rounded-lg bg-brand-teal text-white text-xs font-bold">Save Settings</button>
       </div>
 
       <!-- Brand Photos (Synced to Rider Phones) -->
@@ -714,6 +733,24 @@
           <button onclick="closePayModal()" class="col-span-2 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold" id="pay-cancel-btn">Cancel</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: OWNER LIVE RIDER GPS TRACKER (ON-DEMAND + SINGLE MAP) -->
+  <div id="modal-gps" onpointerdown="if(event.target===this)closeRiderGpsModal()" class="hidden fixed inset-0 z-50 bg-brand-navy/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl animate-slide-up max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+        <div>
+          <h3 class="text-sm font-bold text-brand-navy">📍 Live Rider GPS (On-Demand)</h3>
+          <p id="gps-owner-hint" class="text-[10.5px] text-emerald-700 font-semibold">Tracking active only while this screen is open</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="refreshRiderGpsList(true)" class="px-2.5 py-1.5 rounded-lg bg-brand-tealLight text-[#006978] text-xs font-bold active:scale-95">↻</button>
+          <button onclick="closeRiderGpsModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Close ✕</button>
+        </div>
+      </div>
+      <div id="gps-map-box" class="w-full h-56 rounded-xl border border-brand-border overflow-hidden mb-2.5 shrink-0 bg-slate-100 z-0"></div>
+      <div id="gps-riders-list" class="flex-1 overflow-y-auto space-y-2 py-0.5"></div>
     </div>
   </div>
 
@@ -939,6 +976,8 @@
     const LS_CUSTOMERS = 'plw_billing_parties_cache_v1';
     const LS_CUST_SYNC_MS = 'plw_billing_parties_sync_ms';
     const LS_META_SYNC_MS = 'plw_meta_sync_ms';
+    const LS_RIDER_ID = 'plw_rider_device_id';
+    const LS_RIDER_NAME = 'plw_rider_name';
     const LS_TASKS = 'plw_tasks_v1';
     const LS_SETTINGS = 'plw_settings_v1';
     const LS_BRANDING = 'plw_branding_v1';
@@ -980,7 +1019,7 @@
       filter: 'ALL', // ALL | PICK | DROP
       customers: [],
       tasks: [],
-      settings: { ownerPin: DEFAULT_OWNER_PIN, riderPin: DEFAULT_RIDER_PIN, shopAddress: 'Charholi Budruk, Pimpri-Chinchwad' },
+      settings: { ownerPin: DEFAULT_OWNER_PIN, riderPin: DEFAULT_RIDER_PIN, shopAddress: 'Charholi Budruk, Pimpri-Chinchwad', autoDoneOnPaid: true },
       branding: { paymentQr: '', ratingQr: '', logoImg: '' },
       activeQrType: 'payment',
       pendingImportRows: [],
@@ -996,7 +1035,17 @@
       returnToList: false,
       unsubTasks: null,
       payModalMode: 'Cash',
-      settlingIds: new Set()
+      settlingIds: new Set(),
+      gpsTimer: null,
+      gpsWatchId: null,
+      lastGpsSentMs: 0,
+      gpsSignalActive: false,
+      gpsExpiresAt: 0,
+      unsubRiderLocs: null,
+      ownerGpsHeartbeat: null,
+      gpsMap: null,
+      gpsMarkers: [],
+      bgWatcherId: null
     };
 
     // Helpers
@@ -1223,6 +1272,7 @@
     const colCustomers = () => collection(state.db, 'billing_parties');
     const colBillingTxns = () => collection(state.db, 'billing_txns');
     const colTasks = () => collection(state.db, 'artifacts', state.appId, 'public', 'data', 'tasks');
+    const colRiderLocations = () => collection(state.db, 'artifacts', state.appId, 'public', 'data', 'rider_locations');
     const docSettings = () => doc(state.db, 'artifacts', state.appId, 'public', 'data', 'settings', 'config');
     const docBranding = () => doc(state.db, 'artifacts', state.appId, 'public', 'data', 'branding', 'assets');
 
@@ -1306,11 +1356,27 @@
         try { state.unsubTasks(); } catch (e) {}
       }
       state.unsubTasks = onSnapshot(colTasks(), (snap) => {
-        state.tasks = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (a.orderIndex ?? 9999) - (b.orderIndex ?? 9999));
+        let gpsSig = null;
+        const normalTasks = [];
+        snap.docs.forEach((d) => {
+          const data = d.data() || {};
+          if (d.id === '__gps_signal__' || data.isSystemSignal) {
+            gpsSig = data;
+          } else {
+            normalTasks.push({ id: d.id, ...data });
+          }
+        });
+        state.tasks = normalTasks.sort((a, b) => (a.orderIndex ?? 9999) - (b.orderIndex ?? 9999));
         saveLocalState();
         renderAll();
+
+        // On-demand GPS signal handling for Rider (0 extra listeners!)
+        const activeNow = Boolean(gpsSig && gpsSig.gpsActive && Number(gpsSig.gpsExpiresAt || 0) > Date.now());
+        state.gpsSignalActive = activeNow;
+        state.gpsExpiresAt = Number((gpsSig && gpsSig.gpsExpiresAt) || 0);
+        if (state.role === 'rider') {
+          syncRiderGpsWithSignal();
+        }
       }, (err) => console.error('Tasks sync err:', err));
 
       // Owner gets incremental delta sync on billing_parties; Rider skips it completely (0 reads)
@@ -1473,19 +1539,25 @@
       document.getElementById('owner-dispatch-bar').classList.toggle('hidden', !isOwner);
       document.getElementById('hdr-btn-payqr').classList.toggle('hidden', !isOwner);
       document.getElementById('hdr-btn-rateqr').classList.toggle('hidden', !isOwner);
+      document.getElementById('hdr-btn-gps').classList.toggle('hidden', !isOwner);
       document.getElementById('hdr-btn-customers').classList.toggle('hidden', !isOwner);
       document.getElementById('hdr-btn-settings').classList.toggle('hidden', !isOwner);
       document.getElementById('rider-bottom-bar').classList.toggle('hidden', isOwner);
 
       renderAll();
-      if (isOwner && state.useFirebase && state.user) {
-        refreshCustomersDelta(false);
+      if (isOwner) {
+        stopRiderGpsTracking();
+        if (state.useFirebase && state.user) refreshCustomersDelta(false);
+      } else {
+        updateRiderNameLabel();
+        syncRiderGpsWithSignal();
       }
     }
 
     window.confirmLogout = function () {
       openConfirm('Logout / Switch Role?', 'You will return to the login screen.', () => {
         try { localStorage.removeItem(LS_ROLE); } catch (e) {}
+        stopRiderGpsTracking();
         const prev = state.role || 'owner';
         state.role = null;
         document.getElementById('view-main').classList.add('hidden');
@@ -1620,12 +1692,15 @@
                 </div>
               </div>
 
-              <!-- Line 2: Compact Address + Optional Note -->
+              <!-- Line 2: Compact Address + Past Due + Paid Pill -->
               <div class="flex items-start justify-between gap-2">
                 <p class="text-[11.5px] text-slate-600 line-clamp-2-tight min-w-0">
                   ${esc(addrLine) || '<span class="text-slate-400">No address</span>'}
                 </p>
-                ${paidPill}
+                <div class="flex items-center gap-1 shrink-0">
+                  ${Number(t.pendingBalance || 0) > 0.01 && !t.paid ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">Due ₹${round2(t.pendingBalance)}</span>` : ''}
+                  ${paidPill}
+                </div>
               </div>
               ${t.note ? `<button onclick="openNoteModal('${t.id}')" class="block w-full text-left text-[12px] font-semibold text-brand-orange bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 break-words">📝 ${esc(t.note)}</button>` : ''}
 
@@ -1725,8 +1800,37 @@
     // =====================================================================
     // TASK CRUD (ZERO HISTORY + 5s UNDO + LIVE REORDER)
     // =====================================================================
+    // Fetch ONLY this single customer's pending balance from ProLaundrywala (called only on Pick/Drop/Both tap)
+    async function fetchCustomerPendingBalance(custId) {
+      if (!state.useFirebase || !state.user || !custId || String(custId).startsWith('sample_') || String(custId).startsWith('c_')) {
+        return 0;
+      }
+      try {
+        const [pSnap, tSnap] = await Promise.all([
+          getDoc(doc(colCustomers(), custId)),
+          getDocs(query(colBillingTxns(), where('partyId', '==', custId)))
+        ]);
+        let bal = pSnap.exists() ? Number((pSnap.data() || {}).openingBalance || 0) : 0;
+        tSnap.docs.forEach(d => {
+          const t = d.data() || {};
+          if (t.type === 'PAYMENT') {
+            const unl = t.unlinkedAmount != null
+              ? Number(t.unlinkedAmount)
+              : (Number(t.amount || 0) - Number(t.linkedAmount || 0));
+            bal -= unl;
+          } else {
+            bal += (Number(t.total || 0) - Number(t.paid || 0));
+          }
+        });
+        return Math.max(0, round2(bal));
+      } catch (e) {
+        return 0;
+      }
+    }
+
     async function addTask(customer, type, note = '') {
       const maxOrder = state.tasks.reduce((m, t) => Math.max(m, t.orderIndex ?? 0), 0);
+      const pendingBalance = await fetchCustomerPendingBalance(customer.id);
       const payload = {
         customerId: customer.id,
         customerName: customer.name,
@@ -1736,6 +1840,7 @@
         mapsUrl: customer.mapsUrl || '',
         type, // PICK | DROP | BOTH
         note,
+        pendingBalance,
         paid: false,
         orderIndex: maxOrder + 1,
         createdDate: getTodayStr(),
@@ -1749,7 +1854,8 @@
         saveLocalState();
         renderAll();
       }
-      showToast(`Added ${type === 'BOTH' ? 'Pick+Drop' : type} for ${customer.name}`);
+      const dueTxt = pendingBalance > 0.01 ? ` (Due ₹${pendingBalance})` : '';
+      showToast(`Added ${type === 'BOTH' ? 'Pick+Drop' : type} for ${customer.name}${dueTxt}`);
     }
 
     const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
@@ -1814,7 +1920,9 @@
       document.getElementById('pay-modal-action').value = 'collect';
       document.getElementById('pay-modal-title').textContent = 'Collect Payment';
       document.getElementById('pay-modal-cust').textContent = t.customerName || '';
-      const prefill = Number(t.collectedAmount || 0) > 0 ? String(t.collectedAmount) : extractAmountFromNote(t.note);
+      const prefill = Number(t.collectedAmount || 0) > 0
+        ? String(t.collectedAmount)
+        : (Number(t.pendingBalance || 0) > 0 ? String(round2(t.pendingBalance)) : extractAmountFromNote(t.note));
       document.getElementById('pay-amount-input').value = prefill;
       selectPayMode(t.paymentMode || 'Cash');
       document.getElementById('pay-modal-hint').textContent = state.role === 'owner'
@@ -1883,13 +1991,15 @@
         return;
       }
 
+      const autoDone = state.settings.autoDoneOnPaid !== false;
       const patch = {
         paid: true,
         collectedAmount: amt,
         paymentMode: mode,
         paymentStatus: 'RIDER_COLLECTED',
         collectedAt: Date.now(),
-        collectedBy: state.role === 'owner' ? 'Owner' : 'Rider'
+        collectedBy: state.role === 'owner' ? 'Owner' : 'Rider',
+        ...(autoDone ? { done: true, doneAt: Date.now() } : {})
       };
       Object.assign(t, patch);
       saveLocalState();
@@ -2778,6 +2888,8 @@
       document.getElementById('set-owner-pin').value = normalizePin(state.settings.ownerPin, DEFAULT_OWNER_PIN);
       document.getElementById('set-rider-pin').value = normalizePin(state.settings.riderPin, DEFAULT_RIDER_PIN);
       document.getElementById('set-shop-address').value = state.settings.shopAddress || '';
+      const adChk = document.getElementById('set-auto-done-paid');
+      if (adChk) adChk.checked = state.settings.autoDoneOnPaid !== false;
       document.getElementById('set-firebase-json').value = localStorage.getItem(LS_FB_CONFIG) || '';
       updateBrandingStatusLabels();
       document.getElementById('modal-settings').classList.remove('hidden');
@@ -2793,7 +2905,9 @@
         showToast('PINs must be 4 to 6 digits');
         return;
       }
-      state.settings = { ownerPin, riderPin, shopAddress };
+      const adChk = document.getElementById('set-auto-done-paid');
+      const autoDoneOnPaid = adChk ? Boolean(adChk.checked) : true;
+      state.settings = { ownerPin, riderPin, shopAddress, autoDoneOnPaid };
       saveLocalState();
       if (state.useFirebase && state.user) {
         await setDoc(docSettings(), state.settings, { merge: true });
@@ -2875,6 +2989,327 @@
     function hideToast() {
       document.getElementById('toast-bar').classList.add('hidden');
     }
+
+    // =====================================================================
+    // RIDER LIVE GPS SHARING (FOREGROUND, LOW-WRITE) & OWNER GPS VIEWER
+    // =====================================================================
+    function getRiderDeviceId() {
+      let id = localStorage.getItem(LS_RIDER_ID);
+      if (!id) {
+        id = 'rider_' + Math.random().toString(36).slice(2, 10);
+        try { localStorage.setItem(LS_RIDER_ID, id); } catch (e) {}
+      }
+      return id;
+    }
+
+    function getRiderDisplayName() {
+      return (localStorage.getItem(LS_RIDER_NAME) || 'Rider 1').trim() || 'Rider 1';
+    }
+
+    function updateRiderNameLabel() {
+      const el = document.getElementById('rider-name-label');
+      if (el) el.textContent = getRiderDisplayName();
+    }
+
+    window.changeRiderName = function () {
+      const cur = getRiderDisplayName();
+      const next = prompt('Enter Rider Name (shown on Owner GPS screen):', cur);
+      if (!next || !next.trim()) return;
+      try { localStorage.setItem(LS_RIDER_NAME, next.trim()); } catch (e) {}
+      updateRiderNameLabel();
+      pushRiderGpsNow(true);
+    };
+
+    function setRiderGpsStatus(txt, ok = true) {
+      const el = document.getElementById('rider-gps-status');
+      if (!el) return;
+      el.textContent = txt;
+      el.className = ok ? 'font-semibold text-emerald-700' : 'font-semibold text-amber-700';
+    }
+
+    const docGpsSignal = () => doc(colTasks(), '__gps_signal__');
+
+    function pushRiderGpsNow(force = false) {
+      if (state.role !== 'rider' || !state.useFirebase || !state.user) return;
+      if (!force && (!state.gpsSignalActive || Date.now() > state.gpsExpiresAt)) {
+        stopRiderGpsTracking();
+        return;
+      }
+      if (!navigator.geolocation) {
+        setRiderGpsStatus('📍 GPS not supported', false);
+        return;
+      }
+      const now = Date.now();
+      if (!force && (now - state.lastGpsSentMs) < 12000) return;
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          state.lastGpsSentMs = Date.now();
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const accuracy = Math.round(pos.coords.accuracy || 0);
+          try {
+            await setDoc(doc(colRiderLocations(), getRiderDeviceId()), {
+              name: getRiderDisplayName(),
+              lat,
+              lng,
+              accuracy,
+              updatedAtMs: Date.now(),
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+            setRiderGpsStatus('📍 Sharing Live (Owner viewing)', true);
+          } catch (e) {
+            setRiderGpsStatus('📍 GPS sync err', false);
+          }
+        },
+        (err) => {
+          setRiderGpsStatus(err && err.code === 1 ? '📍 Allow GPS permission' : '📍 GPS signal weak', false);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+      );
+    }
+
+    function getBgGeoPlugin() {
+      return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BackgroundGeolocation) || null;
+    }
+
+    async function writeRiderGpsCoords(lat, lng, accuracy) {
+      if (state.role !== 'rider' || !state.useFirebase || !state.user) return;
+      state.lastGpsSentMs = Date.now();
+      try {
+        await setDoc(doc(colRiderLocations(), getRiderDeviceId()), {
+          name: getRiderDisplayName(),
+          lat,
+          lng,
+          accuracy: Math.round(accuracy || 0),
+          updatedAtMs: Date.now(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        setRiderGpsStatus('📍 Sharing Live (Owner viewing)', true);
+      } catch (e) {
+        setRiderGpsStatus('📍 GPS sync err', false);
+      }
+    }
+
+    function syncRiderGpsWithSignal() {
+      if (state.role !== 'rider') {
+        stopRiderGpsTracking();
+        return;
+      }
+      if (state.gpsSignalActive && Date.now() < state.gpsExpiresAt) {
+        if (!state.gpsTimer && !state.bgWatcherId) startRiderGpsTracking();
+      } else {
+        stopRiderGpsTracking();
+        setRiderGpsStatus('📍 GPS: Standby (On-Demand)', true);
+      }
+    }
+
+    async function startRiderGpsTracking() {
+      await stopRiderGpsTracking();
+      if (state.role !== 'rider') return;
+
+      // Prefer native Capacitor BackgroundGeolocation (works even when screen is locked or app minimized)
+      const bgGeo = getBgGeoPlugin();
+      if (bgGeo && typeof bgGeo.addWatcher === 'function') {
+        try {
+          state.bgWatcherId = await bgGeo.addWatcher(
+            {
+              backgroundMessage: 'Owner is checking live location',
+              backgroundTitle: 'Pro Tracker — GPS Active',
+              requestPermissions: true,
+              stale: false,
+              distanceFilter: 15
+            },
+            (loc, err) => {
+              if (err) {
+                if (err.code === 'NOT_AUTHORIZED') setRiderGpsStatus('📍 Allow Background GPS', false);
+                return;
+              }
+              if (!loc) return;
+              if (state.role !== 'rider' || !state.gpsSignalActive || Date.now() > state.gpsExpiresAt) {
+                stopRiderGpsTracking();
+                setRiderGpsStatus('📍 GPS: Standby (On-Demand)', true);
+                return;
+              }
+              if ((Date.now() - state.lastGpsSentMs) >= 12000) {
+                writeRiderGpsCoords(loc.latitude, loc.longitude, loc.accuracy);
+              }
+            }
+          );
+          setRiderGpsStatus('📍 Background GPS Active ✓', true);
+          // Safety expiry check timer
+          state.gpsTimer = setInterval(() => {
+            if (state.role !== 'rider' || !state.gpsSignalActive || Date.now() > state.gpsExpiresAt) {
+              stopRiderGpsTracking();
+              setRiderGpsStatus('📍 GPS: Standby (On-Demand)', true);
+            }
+          }, 15000);
+          return;
+        } catch (e) {
+          state.bgWatcherId = null;
+        }
+      }
+
+      // Fallback: standard foreground geolocation
+      pushRiderGpsNow(true);
+      state.gpsTimer = setInterval(() => {
+        if (state.role !== 'rider' || !state.gpsSignalActive || Date.now() > state.gpsExpiresAt) {
+          stopRiderGpsTracking();
+          setRiderGpsStatus('📍 GPS: Standby (On-Demand)', true);
+          return;
+        }
+        if (!document.hidden) pushRiderGpsNow(false);
+      }, 15000);
+    }
+
+    async function stopRiderGpsTracking() {
+      if (state.gpsTimer) { clearInterval(state.gpsTimer); state.gpsTimer = null; }
+      if (state.bgWatcherId) {
+        const wid = state.bgWatcherId;
+        state.bgWatcherId = null;
+        const bgGeo = getBgGeoPlugin();
+        if (bgGeo && typeof bgGeo.removeWatcher === 'function') {
+          try { await bgGeo.removeWatcher({ id: wid }); } catch (e) {}
+        }
+      }
+      if (state.gpsWatchId != null && navigator.geolocation) {
+        try { navigator.geolocation.clearWatch(state.gpsWatchId); } catch (e) {}
+        state.gpsWatchId = null;
+      }
+    }
+
+    function formatAgo(ms) {
+      if (!ms) return 'Unknown';
+      const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (sec < 60) return `${sec}s ago`;
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min} min ago`;
+      const hr = Math.floor(min / 60);
+      return `${hr}h ${min % 60}m ago`;
+    }
+
+    async function setOwnerGpsSignal(active) {
+      if (state.role !== 'owner' || !state.useFirebase || !state.user) return;
+      try {
+        await setDoc(docGpsSignal(), {
+          isSystemSignal: true,
+          gpsActive: Boolean(active),
+          gpsRequestedAt: active ? Date.now() : 0,
+          gpsExpiresAt: active ? (Date.now() + 5 * 60 * 1000) : 0
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    function renderRiderGpsData(riders) {
+      const box = document.getElementById('gps-riders-list');
+      if (!box) return;
+
+      // Render Single Interactive Map (Leaflet + OpenStreetMap)
+      const mapEl = document.getElementById('gps-map-box');
+      if (mapEl && window.L) {
+        if (!state.gpsMap) {
+          state.gpsMap = L.map(mapEl, { zoomControl: true }).setView([18.66, 73.90], 13);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+          }).addTo(state.gpsMap);
+        }
+        state.gpsMarkers.forEach(m => { try { state.gpsMap.removeLayer(m); } catch (e) {} });
+        state.gpsMarkers = [];
+        const bounds = [];
+        riders.forEach(r => {
+          if (typeof r.lat !== 'number' || typeof r.lng !== 'number') return;
+          const isRecent = (Date.now() - Number(r.updatedAtMs || 0)) < 2 * 60 * 1000;
+          const marker = L.marker([r.lat, r.lng]).addTo(state.gpsMap);
+          marker.bindPopup(`<strong>${esc(r.name || 'Rider')}</strong><br>${esc(formatAgo(r.updatedAtMs))}${isRecent ? ' (Live)' : ''}`);
+          marker.bindTooltip(esc(r.name || 'Rider'), { permanent: true, direction: 'top', offset: [0, -10] });
+          state.gpsMarkers.push(marker);
+          bounds.push([r.lat, r.lng]);
+        });
+        setTimeout(() => {
+          if (!state.gpsMap) return;
+          state.gpsMap.invalidateSize();
+          if (bounds.length === 1) state.gpsMap.setView(bounds[0], 15);
+          else if (bounds.length > 1) state.gpsMap.fitBounds(bounds, { padding: [30, 30] });
+        }, 120);
+      }
+
+      if (!riders.length) {
+        box.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Waiting for Rider GPS... (Rider app must be open with Location allowed)</p>';
+        return;
+      }
+
+      box.innerHTML = riders.map(r => {
+        const isRecent = (Date.now() - Number(r.updatedAtMs || 0)) < 2 * 60 * 1000;
+        const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(r.lat + ',' + r.lng)}`;
+        return `
+          <div class="p-2.5 rounded-xl border border-brand-border bg-brand-bg/50 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full ${isRecent ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                <p class="text-xs font-bold text-brand-navy truncate">${esc(r.name || 'Rider')}</p>
+              </div>
+              <p class="text-[10.5px] text-slate-500 mt-0.5">Updated: <strong>${esc(formatAgo(r.updatedAtMs))}</strong>${r.accuracy ? ` • ±${r.accuracy}m` : ''}</p>
+            </div>
+            <a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-lg pt-teal-btn text-[11px] font-bold active:scale-95">📍 Maps</a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openRiderGpsModal = function () {
+      document.getElementById('modal-gps').classList.remove('hidden');
+      // 1. Signal all riders to start sharing GPS NOW
+      setOwnerGpsSignal(true);
+      if (state.ownerGpsHeartbeat) clearInterval(state.ownerGpsHeartbeat);
+      state.ownerGpsHeartbeat = setInterval(() => {
+        if (!document.getElementById('modal-gps').classList.contains('hidden')) {
+          setOwnerGpsSignal(true);
+        }
+      }, 3 * 60 * 1000);
+
+      // 2. Attach temporary listener ONLY while GPS modal is open
+      if (state.unsubRiderLocs) { try { state.unsubRiderLocs(); } catch (e) {} state.unsubRiderLocs = null; }
+      if (state.useFirebase && state.user) {
+        state.unsubRiderLocs = onSnapshot(colRiderLocations(), (snap) => {
+          const riders = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => Number(b.updatedAtMs || 0) - Number(a.updatedAtMs || 0));
+          renderRiderGpsData(riders);
+        }, () => {});
+      }
+      refreshRiderGpsList(false);
+    };
+
+    window.closeRiderGpsModal = function () {
+      document.getElementById('modal-gps').classList.add('hidden');
+      // Stop rider GPS tracking & detach temporary listener immediately
+      if (state.ownerGpsHeartbeat) { clearInterval(state.ownerGpsHeartbeat); state.ownerGpsHeartbeat = null; }
+      if (state.unsubRiderLocs) { try { state.unsubRiderLocs(); } catch (e) {} state.unsubRiderLocs = null; }
+      setOwnerGpsSignal(false);
+    };
+
+    window.addEventListener('beforeunload', () => {
+      if (state.role === 'owner' && !document.getElementById('modal-gps').classList.contains('hidden')) {
+        setOwnerGpsSignal(false);
+      }
+    });
+
+    window.refreshRiderGpsList = async function (manual = false) {
+      if (!state.useFirebase || !state.user) {
+        const box = document.getElementById('gps-riders-list');
+        if (box) box.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Connect to internet to view live Rider GPS.</p>';
+        return;
+      }
+      if (manual) setOwnerGpsSignal(true);
+      try {
+        const snap = await getDocs(colRiderLocations());
+        const riders = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => Number(b.updatedAtMs || 0) - Number(a.updatedAtMs || 0));
+        renderRiderGpsData(riders);
+        if (manual) showToast('Rider GPS pinged');
+      } catch (e) {}
+    };
 
     // =====================================================================
     // BOOTSTRAP
