@@ -5,7 +5,8 @@
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2"
+    "@capacitor/core": "^6.1.2",
+    "@capacitor-community/background-geolocation": "^1.2.21"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2"
