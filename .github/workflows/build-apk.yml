@@ -34,6 +34,27 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Inject Background GPS Permissions into AndroidManifest.xml
+        run: |
+          python3 - << 'EOF'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              xml = f.read()
+          perms = [
+              '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+              '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+              '    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />',
+              '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+              '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />',
+          ]
+          missing = [p for p in perms if p.strip() not in xml]
+          if missing:
+              xml = xml.replace("<application", "\n".join(missing) + "\n\n    <application", 1)
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(xml)
+              print("Injected permissions:", len(missing))
+          EOF
+
       - name: Apply Pro Tracker App Icons (Black & Gold)
         run: |
           rm -f android/app/src/main/res/mipmap-*/ic_launcher*.webp
